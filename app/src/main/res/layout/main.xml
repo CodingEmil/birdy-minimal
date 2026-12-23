@@ -191,22 +191,41 @@
             android:paddingBottom="8dp"
             android:visibility="gone" />
 
-        <EditText
-            android:id="@+id/search"
+        <FrameLayout
+            android:id="@+id/search_bar"
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginHorizontal="16dp"
-            android:layout_marginBottom="12dp"
-            android:background="@drawable/pill"
-            android:drawableStart="@drawable/ic_search"
-            android:drawablePadding="12dp"
-            android:drawableTint="#8C8C8C"
-            android:hint="Suchen"
-            android:imeOptions="actionGo"
-            android:inputType="text|textNoSuggestions"
-            android:paddingHorizontal="20dp"
-            android:textColor="@android:color/white"
-            android:textColorHint="#6B6B6B"
-            android:textSize="17sp" />
+            android:layout_marginBottom="12dp">
+
+            <EditText
+                android:id="@+id/search"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:background="@drawable/pill"
+                android:drawableStart="@drawable/ic_search"
+                android:drawablePadding="12dp"
+                android:drawableTint="#8C8C8C"
+                android:hint="Suchen"
+                android:imeOptions="actionGo"
+                android:inputType="text|textNoSuggestions"
+                android:paddingHorizontal="20dp"
+                android:textColor="@android:color/white"
+                android:textColorHint="#6B6B6B"
+                android:textSize="17sp" />
+
+            <!-- Only with the Google app installed (applyLens in code). -->
+            <ImageView
+                android:id="@+id/lens"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_gravity="end"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Google Lens"
+                android:scaleType="center"
+                android:src="@drawable/ic_lens"
+                android:tint="#8C8C8C"
+                android:visibility="gone" />
+        </FrameLayout>
     </LinearLayout>
 </FrameLayout>

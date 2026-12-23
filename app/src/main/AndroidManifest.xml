@@ -35,6 +35,8 @@
         <package android:name="com.sec.android.daemonapp" />
         <!-- Web search from the drawer: Chrome if present, otherwise any browser. -->
         <package android:name="com.android.chrome" />
+        <!-- Google app: holds Google Lens, opened from the search field. -->
+        <package android:name="com.google.android.googlequicksearchbox" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />

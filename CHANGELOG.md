@@ -4,6 +4,11 @@ Neues kommt sofort unter „Unveröffentlicht“. Eine Beta (`v1.4-beta.2`) beko
 
 ## Unveröffentlicht
 
+## 1.5-beta.6
+
+### Neu
+- **Google Lens im Suchfeld:** Das Symbol rechts im Suchfeld der App-Liste öffnet Google Lens. Braucht die Google-App; abschaltbar in der Birdy-App unter „Apps & Suche“.
+
 ## 1.5-beta.5
 
 ### Neu

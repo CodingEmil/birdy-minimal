@@ -1074,6 +1074,65 @@ public class MainActivityTest {
         assertEquals(View.GONE, a.findViewById(R.id.suggestions_bottom).getVisibility());
     }
 
+    private static final String GOOGLE = "com.google.android.googlequicksearchbox";
+
+    private void installGoogleActivity(String name, boolean exported) {
+        ActivityInfo ai = new ActivityInfo();
+        ai.packageName = GOOGLE;
+        ai.name = name;
+        ai.exported = exported;
+        ai.applicationInfo = new ApplicationInfo();
+        ai.applicationInfo.packageName = GOOGLE;
+        shadowOf(context.getPackageManager()).addOrUpdateActivity(ai);
+    }
+
+    private void acceptLensLink(String name) throws Exception {
+        android.content.IntentFilter link = new android.content.IntentFilter(android.content.Intent.ACTION_VIEW);
+        link.addCategory(android.content.Intent.CATEGORY_DEFAULT);
+        link.addDataScheme("google");
+        link.addDataAuthority("lens", null);
+        shadowOf(context.getPackageManager()).addIntentFilterForActivity(new android.content.ComponentName(GOOGLE, name), link);
+    }
+
+    @Test
+    public void lensIconOpensLensInTheGoogleApp() throws Exception {
+        String lens = "com.google.android.apps.search.lens.LensExportedActivity";
+        installGoogleActivity(lens, true);
+        acceptLensLink(lens);
+        installApps(LABELS);
+        MainActivity a = start().get();
+        swipeUp(a);
+        View icon = a.findViewById(R.id.lens);
+        assertEquals(View.VISIBLE, icon.getVisibility());
+        shot(a, "21-lens");
+        icon.performClick();
+        android.content.Intent open = shadowOf(a).getNextStartedActivity();
+        assertEquals(new android.content.ComponentName(GOOGLE, lens), open.getComponent());
+        assertEquals("google://lens", open.getDataString());
+        prefs.edit().putBoolean("lens", false).commit();
+        idle();
+        assertEquals("switched off", View.GONE, icon.getVisibility());
+    }
+
+    @Test
+    public void lensFallsBackToTheLinkWhenTheActivityIsNotOpenToOthers() throws Exception {
+        installGoogleActivity("com.google.android.apps.search.lens.LensExportedActivity", false);
+        String main = "com.google.android.apps.lens.MainActivity";
+        installGoogleActivity(main, true);
+        acceptLensLink(main);
+        MainActivity a = start().get();
+        a.findViewById(R.id.lens).performClick();
+        android.content.Intent open = shadowOf(a).getNextStartedActivity();
+        assertNull(open.getComponent());
+        assertEquals(GOOGLE, open.getPackage());
+    }
+
+    @Test
+    public void noLensIconWithoutTheGoogleApp() throws Exception {
+        MainActivity a = start().get();
+        assertEquals(View.GONE, a.findViewById(R.id.lens).getVisibility());
+    }
+
     @Test
     public void contactsSettingAsksForPermissionFirst() throws Exception {
         ListSettingsActivity setup = Robolectric.buildActivity(ListSettingsActivity.class).setup().get();

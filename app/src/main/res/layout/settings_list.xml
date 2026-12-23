@@ -98,5 +98,15 @@
             style="@style/Birdy.Hint"
             android:text="Findet die Suche weder App noch Kontakt, sucht Enter den Begriff in Chrome, ohne Chrome im Standardbrowser." />
 
+        <Switch
+            android:id="@+id/lens"
+            style="@style/Birdy.Line"
+            android:minHeight="48dp"
+            android:text="Google Lens im Suchfeld" />
+
+        <TextView
+            style="@style/Birdy.Hint"
+            android:text="Zeigt rechts im Suchfeld ein Symbol, das Google Lens öffnet. Braucht die Google-App." />
+
     </LinearLayout>
 </ScrollView>

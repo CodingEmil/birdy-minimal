@@ -23,6 +23,7 @@ Diese Daten liegen im privaten Speicher der App. Andere Apps können sie nicht l
 - **Kontakte** (nur wenn du „Kontakte in der Suche“ einschaltest und Android den Zugriff erlaubst): Beim Suchen liest Birdy die Namen passender Kontakte, um sie als Treffer anzuzeigen und beim Antippen zu öffnen. Birdy speichert keine Kontakte und überträgt nichts.
 - **Temperatur neben dem Datum** (nur wenn du den Schalter einschaltest und den Android-Dialog bestätigst): Birdy bindet das Widget von Pixel Weather bzw. Samsung Wetter unsichtbar ein und liest daraus nur die Temperatur, um sie auf dem Startbildschirm anzuzeigen. Das Wetter und deinen Standort ermittelt allein die Wetter-App; Birdy bekommt keinen Standort, speichert die Temperatur nicht und überträgt nichts.
 - **Websuche:** Findet die Suche nichts und du drückst Enter, öffnet Birdy den Suchbegriff in Chrome bzw. deinem Browser. Erst dort, beim Anbieter der Suchmaschine, wird der Begriff übertragen; Birdy selbst sendet nichts.
+- **Google Lens:** Tippst du auf das Lens-Symbol im Suchfeld, öffnet Birdy Google Lens in der Google-App. Kamera und Bilder verarbeitet allein die Google-App; Birdy hat keinen Zugriff darauf.
 - **Benachrichtigungsleiste öffnen:** für die Geste „Herunterwischen öffnet die Benachrichtigungen“.
 - **Hintergrundbild setzen:** nur wenn du in der Birdy-App „Hintergrund schwarz machen“ wählst.
 - **Apps deinstallieren anfragen:** um aus dem Lange-drücken-Menü den Deinstallations-Dialog von Android zu öffnen.
@@ -52,6 +53,7 @@ Birdy is a minimal Android launcher (package `birdy.minimal`). **Birdy collects 
 - **Contacts** (only if you turn on "Kontakte in der Suche" and grant access): while you search, Birdy reads the names of matching contacts to show and open them. Nothing is stored or transmitted.
 - **Temperature next to the date** (only if you turn it on and confirm the Android dialog): Birdy hosts the Pixel Weather or Samsung Weather widget invisibly and reads only the temperature from it to show it on the home screen. The weather app alone determines the weather and your location; Birdy gets no location, does not store the temperature and transmits nothing.
 - **Web search:** when nothing matches and you press Enter, Birdy opens the term in Chrome or your browser; only that browser's search provider receives it.
+- **Google Lens:** tapping the Lens icon in the search field opens Google Lens in the Google app. Only the Google app handles the camera and images; Birdy has no access to them.
 - No ads, no analytics, no accounts, no third parties.
 
 Contact: e43399274@gmail.com · https://github.com/CodingEmil/birdy-minimal/issues

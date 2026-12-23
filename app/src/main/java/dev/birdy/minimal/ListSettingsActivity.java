@@ -22,6 +22,7 @@ public class ListSettingsActivity extends Activity {
         SetupActivity.bindSwitch(this, R.id.type, "type", false);
         SetupActivity.bindSwitch(this, R.id.bottom, "bottom", false);
         SetupActivity.bindSwitch(this, R.id.web, "web", true);
+        SetupActivity.bindSwitch(this, R.id.lens, "lens", true);
         contacts = findViewById(R.id.contacts);
         contacts.setChecked(prefs.getBoolean("contacts", false) && ContactSearch.allowed(this));
         contacts.setOnCheckedChangeListener((v, on) -> {

@@ -9,6 +9,7 @@ import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.LauncherActivityInfo;
 import android.content.pm.LauncherApps;
+import android.content.pm.ResolveInfo;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.ColorMatrix;
@@ -74,6 +75,7 @@ public class MainActivity extends Activity {
     static final String[] ACCENT_NAMES = {"Weiß", "Orange", "Grün", "Blau"};
     static final int[] ACCENT_COLORS = {Color.WHITE, 0xFFFF7A00, 0xFF30D158, 0xFF0A84FF}; // full, saturated tones that read well on black
     static final String PREFS = "birdy"; // shared with the settings pages, which edit the keys "top", "newest", "type", "bottom", "shade" and more
+    private static final String GOOGLE_APP = "com.google.android.googlequicksearchbox";
     private static final int MAX_FAVORITES = 7; // apps and groups together
     private static final int TOP_COUNT = 5;
     private static final long TOP_WINDOW_MS = 3L * 24 * 60 * 60 * 1000; // "most used" looks back 3 days
@@ -135,6 +137,7 @@ public class MainActivity extends Activity {
         else if (ACCENT.equals(key)) { applyAccent(); renderHome(); }
         else if (HIDE_STATUS_BAR.equals(key)) applyStatusBar();
         else if ("bottom".equals(key) || "contacts".equals(key) || "web".equals(key)) applySearch(true);
+        else if ("lens".equals(key)) applyLens();
     };
 
     @Override
@@ -212,6 +215,7 @@ public class MainActivity extends Activity {
                 renderTop(); // hidden while searching
             }
         });
+        findViewById(R.id.lens).setOnClickListener(v -> openLens());
         // Enter opens the best app, else the first contact, else searches the web.
         search.setOnEditorActionListener((v, action, event) -> {
             if (bestMatch != null) launch(bestMatch);
@@ -459,6 +463,7 @@ public class MainActivity extends Activity {
         applySearch(false); // keeps an active search applied, without moving the scroll position
         renderHome();
         renderTop();
+        applyLens(); // the Google app may have come or gone
     }
 
     // While searching with "bottom" on, matches stack up from the search field with the best one right above it,
@@ -548,6 +553,42 @@ public class MainActivity extends Activity {
                 Toast.makeText(this, "Kein Browser gefunden", Toast.LENGTH_SHORT).show();
             }
         }
+    }
+
+    // The Lens icon in the search field, only when something can open it.
+    private void applyLens() {
+        boolean show = prefs.getBoolean("lens", true) && lensIntent() != null;
+        findViewById(R.id.lens).setVisibility(show ? View.VISIBLE : View.GONE);
+        int start = search.getPaddingStart(); // typed text ends before the icon
+        search.setPaddingRelative(start, search.getPaddingTop(), show ? Math.round(56 * density) : start, search.getPaddingBottom());
+    }
+
+    // Lens has no public API. The first intent is the one other launchers use for their search bar; the plain
+    // link covers Google app versions without that activity. Null when neither can be opened.
+    private Intent lensIntent() {
+        Intent link = new Intent(Intent.ACTION_VIEW, Uri.parse("google://lens"))
+                .setPackage(GOOGLE_APP)
+                .putExtra("LensHomescreenShortcut", true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        Intent direct = new Intent(link).setClassName(GOOGLE_APP, "com.google.android.apps.search.lens.LensExportedActivity");
+        for (Intent intent : new Intent[] {direct, link}) {
+            ResolveInfo found = getPackageManager().resolveActivity(intent, 0);
+            if (found != null && found.activityInfo.exported) return intent;
+        }
+        return null;
+    }
+
+    private void openLens() {
+        Intent intent = lensIntent();
+        try {
+            if (intent != null) {
+                startActivity(intent);
+                return;
+            }
+        } catch (ActivityNotFoundException | SecurityException e) {
+            // told below
+        }
+        Toast.makeText(this, "Google Lens lässt sich nicht öffnen", Toast.LENGTH_SHORT).show();
     }
 
     // Keys of uninstalled apps stay saved but are skipped, so a pin survives app updates and reinstalls.
