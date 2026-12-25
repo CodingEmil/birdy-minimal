@@ -1,16 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Block screen: which app, why, and the only way out (home). The outer frame takes the system bar insets,
-     so the inner padding keeps the content off the screen edges. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Block screen: which app, why, and the only way out (home). Scrolls where it does not fit (landscape,
+     large type); otherwise the button sits at the bottom. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/black"
-    android:fitsSystemWindows="true">
+    android:fillViewport="true"
+    android:defaultFocusHighlightEnabled="false"
+    android:fitsSystemWindows="true"
+    android:overScrollMode="never"
+    android:scrollbars="none">
 
     <LinearLayout
         android:id="@+id/block_content"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingHorizontal="28dp"
         android:paddingTop="56dp"
@@ -31,16 +34,17 @@
             android:id="@+id/block_detail"
             style="@style/Birdy.Line"
             android:layout_marginTop="8dp"
-            android:textColor="#B3B3B3" />
+            android:textColor="@color/soft" />
 
         <Space
             android:layout_width="0dp"
             android:layout_height="0dp"
-            android:layout_weight="1" />
+            android:layout_weight="1"
+            android:minHeight="24dp" />
 
         <Button
             android:id="@+id/block_home"
             style="@style/Birdy.Button"
             android:text="Zum Startscreen" />
     </LinearLayout>
-</FrameLayout>
+</ScrollView>

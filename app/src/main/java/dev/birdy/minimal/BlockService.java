@@ -106,7 +106,8 @@ public class BlockService extends AccessibilityService {
             PackageManager pm = getPackageManager();
             isApp.put(pkg, known = pm.getLaunchIntentForPackage(pkg) != null);
         }
-        return known;
+        // Looked up in the middle of an update, an app can seem to have no launcher entry. One with limits always counts.
+        return known || Usage.load(this).get(pkg) != null;
     }
 
     // The bar shows only over the app whose session runs, and not over the lock screen or anything above the app: an

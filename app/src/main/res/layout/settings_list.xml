@@ -4,6 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
+    android:defaultFocusHighlightEnabled="false"
     android:fitsSystemWindows="true"
     android:scrollbars="none">
 
@@ -28,7 +29,7 @@
             style="@style/Birdy.Line"
             android:layout_marginTop="16dp"
             android:text="Wie die App-Liste sortiert ist und was die Suche findet."
-            android:textColor="#B3B3B3" />
+            android:textColor="@color/soft" />
 
         <TextView
             style="@style/Birdy.Eyebrow"
@@ -41,7 +42,7 @@
             android:text="Oft genutzte Apps oben" />
 
         <TextView
-            style="@style/Birdy.Hint"
+            style="@style/Birdy.RowHint"
             android:text="Zeigt über allen Apps die 5, die du in den letzten 3 Tagen am häufigsten über Birdy geöffnet hast. Gezählt wird nur, solange das an ist, und nur auf diesem Gerät." />
 
         <Switch
@@ -51,7 +52,7 @@
             android:text="Neu installierte Apps zuerst" />
 
         <TextView
-            style="@style/Birdy.Hint"
+            style="@style/Birdy.RowHint"
             android:text="Sortiert die Liste nach Installationsdatum statt alphabetisch." />
 
         <TextView
@@ -65,7 +66,7 @@
             android:text="Beim Hochwischen gleich tippen" />
 
         <TextView
-            style="@style/Birdy.Hint"
+            style="@style/Birdy.RowHint"
             android:text="Öffnet mit der App-Liste direkt die Tastatur, sodass du sofort suchen kannst." />
 
         <Switch
@@ -75,7 +76,7 @@
             android:text="Suchtreffer unten" />
 
         <TextView
-            style="@style/Birdy.Hint"
+            style="@style/Birdy.RowHint"
             android:text="Treffer stehen beim Suchen unten über dem Suchfeld, der beste ganz unten. So erreichst du sie gut mit dem Daumen." />
 
         <Switch
@@ -85,7 +86,7 @@
             android:text="Kontakte in der Suche" />
 
         <TextView
-            style="@style/Birdy.Hint"
+            style="@style/Birdy.RowHint"
             android:text="Beim Suchen erscheinen passende Kontakte, auf der anderen Seite als die Apps. Antippen öffnet den Kontakt. Braucht Zugriff auf deine Kontakte; Birdy liest sie nur auf dem Gerät und speichert nichts." />
 
         <Switch
@@ -95,7 +96,7 @@
             android:text="Websuche, wenn nichts passt" />
 
         <TextView
-            style="@style/Birdy.Hint"
+            style="@style/Birdy.RowHint"
             android:text="Findet die Suche weder App noch Kontakt, sucht Enter den Begriff in Chrome, ohne Chrome im Standardbrowser." />
 
         <Switch
@@ -105,7 +106,7 @@
             android:text="Google Lens im Suchfeld" />
 
         <TextView
-            style="@style/Birdy.Hint"
+            style="@style/Birdy.RowHint"
             android:text="Zeigt rechts im Suchfeld ein Symbol, das Google Lens öffnet. Braucht die Google-App." />
 
     </LinearLayout>

@@ -27,7 +27,7 @@ final class Grants {
         boolean needsUsage = anyDailyLimit(limits);
         android.content.SharedPreferences prefs = activity.getSharedPreferences(MainActivity.PREFS, Context.MODE_PRIVATE);
         if (allSet(activity, needsUsage)) {
-            prefs.edit().remove(WARNED).apply();
+            if (prefs.contains(WARNED)) prefs.edit().remove(WARNED).apply();
         } else if (!prefs.getBoolean(WARNED, false)) {
             warn(activity, needsUsage, null);
         }
@@ -76,7 +76,7 @@ final class Grants {
             if (onSetup != null) onSetup.run();
             open(activity, appInfo(activity));
         });
-        dialog.show();
+        Dialogs.show(dialog);
         activity.getSharedPreferences(MainActivity.PREFS, Context.MODE_PRIVATE).edit().putBoolean(WARNED, true).apply();
         return true;
     }
@@ -84,7 +84,7 @@ final class Grants {
     // Shown every time before Birdy sends someone to switch its accessibility service on: what it does with it,
     // what it never does, and a choice. Google Play requires this "prominent disclosure" before the grant.
     static void discloseStrictMode(Activity activity, Runnable onAgree) {
-        new AlertDialog.Builder(activity)
+        Dialogs.show(new AlertDialog.Builder(activity)
                 .setTitle("Strenger Modus nutzt eine Bedienungshilfe")
                 .setMessage("Birdy nutzt die Android-Bedienungshilfe (AccessibilityService) nur, um zu erkennen, welche App "
                         + "gerade im Vordergrund ist. So kann Birdy Apps sperren, deren Tageslimit aufgebraucht ist, deren "
@@ -98,13 +98,12 @@ final class Grants {
                 .setPositiveButton("Zustimmen", (d, w) -> {
                     if (onAgree != null) onAgree.run();
                     open(activity, new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
-                })
-                .show();
+                }));
     }
 
     // Same kind of disclosure for "Birdy Shorts & Reels", which (unlike strict mode) looks into two apps' windows.
     static void discloseFeeds(Activity activity) {
-        new AlertDialog.Builder(activity)
+        Dialogs.show(new AlertDialog.Builder(activity)
                 .setTitle("Shorts & Reels nutzt eine Bedienungshilfe")
                 .setMessage("Birdy nutzt dafür eine eigene Android-Bedienungshilfe (AccessibilityService) „Birdy Shorts & Reels“. "
                         + "Sie ist nur in YouTube und Instagram aktiv und prüft dort nur, ob der Shorts- bzw. Reels-Player "
@@ -115,8 +114,7 @@ final class Grants {
                         + "Du kannst sie jederzeit in den Bedienungshilfen wieder ausschalten.")
                 .setNegativeButton("Ablehnen", null)
                 .setNeutralButton("Datenschutz", (d, w) -> open(activity, new Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))))
-                .setPositiveButton("Zustimmen", (d, w) -> open(activity, new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)))
-                .show();
+                .setPositiveButton("Zustimmen", (d, w) -> open(activity, new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))));
     }
 
     static Intent appInfo(Context context) {

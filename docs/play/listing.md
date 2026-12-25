@@ -24,6 +24,7 @@ Birdy ersetzt deinen Startbildschirm durch etwas Ruhiges: eine große Uhr, ein p
 STARTBILDSCHIRM
 • Große Uhr mit Datum, darunter bis zu 7 Apps oder Gruppen
 • Unten links und rechts je eine App als schlichtes Icon
+• Akzentfarbe, Kleinschreibung und Temperatur auf Wunsch
 • Gruppen: mehrere Apps unter einem Namen, antippen klappt sie auf
 • Herunterwischen öffnet die Benachrichtigungen
 
@@ -41,7 +42,7 @@ ZEITLIMITS
 • Strenger Modus: Gesperrte Apps werden immer abgefangen, auch über Benachrichtigungen oder „Zuletzt verwendet“
 
 SHORTS & REELS
-• YouTube Shorts und Instagram Reels sperren, die Apps selbst bleiben nutzbar
+• YouTube Shorts und Instagram Reels sperren, sofort oder nach einer Zeit am Tag. Die Apps selbst bleiben nutzbar
 
 PRIVAT
 Birdy hat keinen Internetzugriff, keine Werbung, kein Tracking und kein Konto. Alles bleibt auf deinem Gerät.
@@ -89,11 +90,15 @@ TIME LIMITS
 • Mindful opening: before an app opens, Birdy asks how long you want to stay. When the time is up, the app is blocked, followed by a pause you choose
 • Strict mode: blocked apps are always caught, even when opened from notifications or Recents
 
+SHORTS & REELS
+• Block YouTube Shorts and Instagram Reels, right away or after a daily time, and keep using the apps themselves
+
 PRIVATE
 Birdy has no internet access, no ads, no tracking and no account. Everything stays on your device.
 
 ACCESSIBILITY SERVICE
 For strict mode Birdy uses Android's accessibility service only to detect which app is in the foreground, so it can block apps whose limit is reached. Birdy does not read screen content or input and performs no actions. Strict mode is optional and can be turned off at any time.
+Blocking Shorts and Reels uses a second, separate accessibility service. It is active only in YouTube and Instagram, only checks whether the Shorts or Reels player is open, and then presses Back. It does not read text, messages or input.
 ```
 
 ## Grafiken

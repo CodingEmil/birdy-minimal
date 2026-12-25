@@ -355,6 +355,74 @@ public class TimeLimitTest {
         assertTrue(a.isFinishing());
     }
 
+    // Android 13+ hands Back to a registered callback; from Android 16 on it no longer calls onBackPressed() at all.
+    private static void systemBack(android.app.Activity a) throws Exception {
+        Object proxy = a.getOnBackInvokedDispatcher();
+        java.lang.reflect.Field actual = proxy.getClass().getDeclaredField("mActualDispatcher");
+        actual.setAccessible(true);
+        Object dispatcher = actual.get(proxy);
+        Object top = dispatcher.getClass().getMethod("getTopCallback").invoke(dispatcher);
+        ((android.window.OnBackInvokedCallback) top).onBackInvoked();
+    }
+
+    @Test
+    public void backGestureOnTheCoversLeadsHomeAndNotIntoTheApp() throws Exception {
+        limits(INSTA + "\t0\t\t\t1\t0");
+        Intent extras = new Intent().putExtra(BlockActivity.PKG, INSTA).putExtra(BlockActivity.TITLE, "T").putExtra(BlockActivity.DETAIL, "D");
+        for (Class<? extends android.app.Activity> cover : java.util.Arrays.asList(BlockActivity.class, SessionActivity.class)) {
+            android.app.Activity a = Robolectric.buildActivity(cover, extras).setup().get();
+            systemBack(a);
+            assertTrue(cover.getSimpleName(), shadowOf(a).getNextStartedActivity().hasCategory(Intent.CATEGORY_HOME));
+            assertTrue(a.isFinishing());
+        }
+    }
+
+    @Test
+    public void coversAndLimitsUseTheNameTheUserGaveTheApp() {
+        prefs.edit().putString(AppNames.KEY, INSTA + "/.Main\tZeitfresser").commit();
+        limits(INSTA + "\t45\t\t");
+        BlockActivity a = Robolectric.buildActivity(BlockActivity.class, new Intent().putExtra(BlockActivity.PKG, INSTA)).setup().get();
+        assertEquals("Zeitfresser", ((TextView) a.findViewById(R.id.block_app)).getText().toString());
+        LimitsActivity page = Robolectric.buildActivity(LimitsActivity.class).setup().get();
+        TextView row = (TextView) ((android.widget.LinearLayout) page.findViewById(R.id.limits_list)).getChildAt(0);
+        assertEquals("Zeitfresser\n45\u00a0min am Tag", row.getText().toString());
+    }
+
+    @Test
+    public void limitsShowHowMuchOfTodayIsUsed() throws Exception {
+        now(14, 0);
+        grantUsageAccess();
+        limits(INSTA + "\t40\t\t\n" + TUBE + "\t0\t\t1260-420\t1\t10");
+        usage(INSTA, Usage.RESUMED, at(9, 0));
+        usage(INSTA, Usage.PAUSED, at(9, 10));
+        LimitsActivity page = Robolectric.buildActivity(LimitsActivity.class).setup().get();
+        android.widget.LinearLayout list = page.findViewById(R.id.limits_list);
+        assertEquals("Insta\nHeute 10\u00a0min von 40\u00a0min", ((TextView) list.getChildAt(0)).getText().toString());
+        assertEquals(0.25f, ((UsageBar) list.getChildAt(0).getBackground()).used, 0.001f);
+        assertNull("no daily limit, no bar", list.getChildAt(1).getBackground());
+        shot(page, "24-limits-used");
+        Intent intent = new Intent(app, LimitActivity.class).putExtra(LimitActivity.PKG, INSTA).putExtra(LimitActivity.LABEL, "Insta");
+        LimitActivity a = Robolectric.buildActivity(LimitActivity.class, intent).setup().get();
+        assertEquals("Heute genutzt: 10 min von 40 min", ((TextView) a.findViewById(R.id.limit_used)).getText().toString());
+    }
+
+    @Test
+    public void anAppOpenSinceYesterdayCountsFromMidnight() {
+        now(0, 30);
+        grantUsageAccess();
+        usage(INSTA, Usage.RESUMED, at(0, 0) - 20 * Limits.MINUTE);
+        assertEquals("no event of its own today yet", 30, Usage.todayMs(app, INSTA) / Limits.MINUTE);
+    }
+
+    @Test
+    public void quietTimesFollowTheWallClockOnTheDayTheClocksChange() {
+        java.time.ZoneId berlin = java.time.ZoneId.of("Europe/Berlin");
+        Usage.clock = Clock.fixed(LocalDateTime.of(2026, 3, 29, 9, 30).atZone(berlin).toInstant(), berlin); // 2:00 became 3:00
+        assertEquals(9 * 60 + 30, Usage.msOfDay() / Limits.MINUTE);
+        limits(INSTA + "\t0\t300-540\t"); // quiet until 09:00
+        assertNull(Usage.check(app, Usage.load(app).get(INSTA)));
+    }
+
     @Test
     public void limitScreenSavesQuietTimesAndDailyLimit() throws Exception {
         Intent intent = new Intent(app, LimitActivity.class).putExtra(LimitActivity.PKG, INSTA).putExtra(LimitActivity.LABEL, "Insta");
@@ -416,8 +484,8 @@ public class TimeLimitTest {
         LimitsActivity page = Robolectric.buildActivity(LimitsActivity.class).setup().get();
         android.widget.LinearLayout list = page.findViewById(R.id.limits_list);
         assertEquals(2, list.getChildCount());
-        assertEquals("Insta\n45 min am Tag · morgens 05:00–09:00", ((TextView) list.getChildAt(0)).getText().toString());
-        assertEquals("Tube\nabends 21:00–07:00 · fragt, 10 min Pause", ((TextView) list.getChildAt(1)).getText().toString());
+        assertEquals("Insta\n45\u00a0min am Tag · morgens 05:00–09:00", ((TextView) list.getChildAt(0)).getText().toString());
+        assertEquals("Tube\nabends 21:00–07:00 · fragt, 10\u00a0min Pause", ((TextView) list.getChildAt(1)).getText().toString());
         assertEquals(android.view.View.GONE, page.findViewById(R.id.limits_empty).getVisibility());
         shot(page, "15-limits");
         list.getChildAt(1).performClick();

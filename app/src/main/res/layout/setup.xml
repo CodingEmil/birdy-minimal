@@ -4,6 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
+    android:defaultFocusHighlightEnabled="false"
     android:fitsSystemWindows="true"
     android:scrollbars="none">
 
@@ -40,7 +41,7 @@
                 style="@style/Birdy.Line"
                 android:layout_marginTop="16dp"
                 android:text="Birdy ist ein Launcher: Er ersetzt deinen Startbildschirm. Deshalb stellst du ihn in den Einstellungen als Startbildschirm-App ein."
-                android:textColor="#B3B3B3" />
+                android:textColor="@color/soft" />
 
             <TextView
                 style="@style/Birdy.Eyebrow"
@@ -69,8 +70,8 @@
             android:text="Startbildschirm  →" />
 
         <TextView
-            style="@style/Birdy.Hint"
-            android:text="Temperatur, Hintergrund und Herunterwischen." />
+            style="@style/Birdy.RowHint"
+            android:text="Temperatur, Akzentfarbe, Hintergrund und Gesten." />
 
         <TextView
             android:id="@+id/setup_list"
@@ -78,7 +79,7 @@
             android:text="Apps &amp; Suche  →" />
 
         <TextView
-            style="@style/Birdy.Hint"
+            style="@style/Birdy.RowHint"
             android:text="Sortierung der App-Liste, Tastatur, Kontakte und Websuche." />
 
         <TextView
@@ -92,7 +93,7 @@
 
         <TextView
             android:id="@+id/setup_limits_summary"
-            style="@style/Birdy.Hint" />
+            style="@style/Birdy.RowHint" />
 
         <TextView
             android:id="@+id/setup_feeds"
@@ -101,7 +102,7 @@
 
         <TextView
             android:id="@+id/setup_feeds_summary"
-            style="@style/Birdy.Hint" />
+            style="@style/Birdy.RowHint" />
 
         <TextView
             style="@style/Birdy.Eyebrow"
@@ -113,7 +114,7 @@
             android:text="Bedienung  →" />
 
         <TextView
-            style="@style/Birdy.Hint"
+            style="@style/Birdy.RowHint"
             android:text="Wischen, lange drücken und Gruppen." />
 
         <TextView
@@ -122,7 +123,7 @@
             android:text="Datenschutz  →" />
 
         <TextView
-            style="@style/Birdy.Hint"
+            style="@style/Birdy.RowHint"
             android:text="Birdy sammelt nichts und sendet nichts. Alle Einstellungen und Zeiten bleiben auf diesem Gerät." />
 
         <TextView
@@ -132,7 +133,7 @@
 
         <TextView
             android:id="@+id/version"
-            style="@style/Birdy.Hint" />
+            style="@style/Birdy.RowHint" />
 
         <Space
             android:layout_width="0dp"

@@ -52,7 +52,7 @@ jobs:
           fi
           shots=()
           if [ "${{ inputs.screenshots }}" = "true" ]; then shots=(-PshotsDir="$PWD/screenshots"); fi
-          ./gradlew testReleaseUnitTest assembleRelease bundleRelease --no-daemon "${shots[@]}"
+          ./gradlew lintRelease testReleaseUnitTest assembleRelease bundleRelease --no-daemon "${shots[@]}"
           mv app/build/outputs/apk/release/app-release.apk birdy.apk
           mv app/build/outputs/bundle/release/app-release.aab birdy.aab
 

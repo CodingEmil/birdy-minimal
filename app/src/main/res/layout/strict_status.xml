@@ -15,7 +15,7 @@
         android:textColor="@color/item_text" />
 
     <TextView
-        style="@style/Birdy.Hint"
+        style="@style/Birdy.RowHint"
         android:text="Damit Birdy die echte Nutzungszeit jeder App kennt. Birdy in der Liste suchen und erlauben." />
 
     <TextView
@@ -29,7 +29,7 @@
 
     <TextView
         android:id="@+id/strict_service_hint"
-        style="@style/Birdy.Hint"
+        style="@style/Birdy.RowHint"
         android:text="Damit Birdy jede gesperrte App sofort abfängt, auch über Benachrichtigungen oder „Zuletzt verwendet“. Unter Bedienungshilfen „Birdy Zeitlimits“ einschalten.\n\nIst der Schalter ausgegraut, weil Birdy nicht aus dem Play Store kommt: App-Info von Birdy öffnen, oben rechts ⋮ → „Eingeschränkte Einstellungen zulassen“, dann erneut versuchen." />
 
     <TextView

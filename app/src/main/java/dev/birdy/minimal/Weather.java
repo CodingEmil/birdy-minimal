@@ -113,6 +113,10 @@ final class Weather {
         return AppWidgetManager.getInstance(context).bindAppWidgetIdIfAllowed(id, provider(context));
     }
 
+    static boolean exists(Context context, int id) {
+        return AppWidgetManager.getInstance(context).getAppWidgetInfo(id) != null;
+    }
+
     static void delete(Context context, int id) {
         host(context, null).deleteAppWidgetId(id);
     }

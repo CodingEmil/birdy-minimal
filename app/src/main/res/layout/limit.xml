@@ -4,6 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
+    android:defaultFocusHighlightEnabled="false"
     android:fitsSystemWindows="true"
     android:scrollbars="none">
 
@@ -22,12 +23,7 @@
 
         <TextView
             android:id="@+id/limit_app"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="-2dp"
-            android:fontVariationSettings="'wght' 250"
-            android:textColor="@android:color/white"
-            android:textSize="48sp" />
+            style="@style/Birdy.PageTitle" />
 
         <TextView
             android:id="@+id/limit_used"
@@ -40,15 +36,10 @@
 
         <TextView
             android:id="@+id/limit_daily"
-            style="@style/Birdy.Line"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center_vertical"
-            android:minHeight="48dp"
-            android:textColor="@color/item_text" />
+            style="@style/Birdy.Link" />
 
         <TextView
-            style="@style/Birdy.Hint"
+            style="@style/Birdy.RowHint"
             android:text="Summe pro Tag, ab Mitternacht. Ist sie aufgebraucht, sperrt Birdy die App bis morgen, auch mitten in der Nutzung." />
 
         <TextView

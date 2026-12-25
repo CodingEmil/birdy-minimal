@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<!-- fontVariationSettings works from Android 9 on; Android 8 ignores it and shows everything in the font's default
+     weight, 400 (see tools/font.py). -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="NewApi">
     <!-- Pure #000 so OLED pixels stay off. Bar colors only matter below Android 15 (edge-to-edge there). -->
     <style name="Theme.Birdy" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@android:color/black</item>
@@ -13,12 +15,49 @@
         <item name="android:textAppearanceLargePopupMenu">@style/Birdy.PopupText</item>
         <item name="android:textAppearanceSmallPopupMenu">@style/Birdy.PopupText</item>
         <item name="android:alertDialogTheme">@style/Birdy.Dialog</item>
+        <item name="android:timePickerDialogTheme">@style/Birdy.TimeDialog</item>
+        <item name="android:switchStyle">@style/Birdy.Switch</item>
+    </style>
+
+    <!-- The screens that cover an app: black from the first frame, without the app icon Android 12+ would flash first. -->
+    <style name="Theme.Birdy.Cover">
+        <item name="android:windowSplashScreenBackground">@android:color/black</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
     </style>
 
     <style name="Birdy.Dialog" parent="@android:style/Theme.Material.Dialog.Alert">
         <item name="android:windowBackground">@drawable/dialog</item>
         <item name="android:fontFamily">@font/outfit</item>
         <item name="android:colorAccent">@android:color/white</item>
+        <item name="android:buttonBarButtonStyle">@style/Birdy.DialogButton</item>
+    </style>
+
+    <style name="Birdy.DialogButton" parent="@android:style/Widget.Material.Button.Borderless.Colored">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <!-- Quiet times: the system's clock dial in Birdy's colors. -->
+    <style name="Birdy.TimeDialog" parent="Birdy.Dialog">
+        <item name="android:timePickerStyle">@style/Birdy.TimePicker</item>
+    </style>
+
+    <style name="Birdy.TimePicker" parent="@android:style/Widget.Material.TimePicker">
+        <item name="android:headerBackground">@android:color/transparent</item>
+        <item name="android:numbersBackgroundColor">@color/line</item>
+        <item name="android:numbersSelectorColor">@android:color/white</item>
+        <item name="android:numbersTextColor">@color/dial_text</item>
+        <item name="android:numbersInnerTextColor">@color/dial_text_inner</item>
+    </style>
+
+    <!-- Black and white like the rest, instead of Material's grey track. -->
+    <style name="Birdy.Switch" parent="@android:style/Widget.Material.CompoundButton.Switch">
+        <item name="android:track">@drawable/switch_track</item>
+        <item name="android:thumb">@drawable/switch_thumb</item>
+        <item name="android:switchMinWidth">48dp</item>
+        <item name="android:switchPadding">20dp</item>
+        <item name="android:background">@null</item>
     </style>
 
     <!-- Small grey caps label above a section. -->
@@ -30,7 +69,7 @@
         <item name="android:fontVariationSettings">"'wght' 500"</item>
         <item name="android:letterSpacing">0.18</item>
         <item name="android:textAllCaps">true</item>
-        <item name="android:textColor">#8C8C8C</item>
+        <item name="android:textColor">@color/muted</item>
         <item name="android:textSize">13sp</item>
     </style>
 
@@ -46,11 +85,18 @@
         <item name="android:textSize">17sp</item>
     </style>
 
-    <!-- Grey explanation under a setting. -->
+    <!-- Grey explanation. -->
     <style name="Birdy.Hint" parent="Birdy.Line">
         <item name="android:layout_marginTop">0dp</item>
-        <item name="android:textColor">#8C8C8C</item>
+        <item name="android:textColor">@color/muted</item>
         <item name="android:textSize">14sp</item>
+    </style>
+
+    <!-- Grey explanation right under a row it belongs to. The tag lets Rows.join() move it closer to that row and
+         make it part of the row's touch target. -->
+    <style name="Birdy.RowHint" parent="Birdy.Hint">
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:tag">rowhint</item>
     </style>
 
     <!-- Settings sub-pages: big thin page name under the "Einstellungen" eyebrow. -->
@@ -79,7 +125,7 @@
         <item name="android:background">@drawable/circle</item>
         <item name="android:padding">16dp</item>
         <item name="android:src">@drawable/ic_time</item>
-        <item name="android:tint">#B3B3B3</item>
+        <item name="android:tint">@color/soft</item>
         <item name="android:importantForAccessibility">no</item>
     </style>
 
@@ -99,6 +145,7 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">56dp</item>
         <item name="android:background">@drawable/button</item>
+        <item name="android:defaultFocusHighlightEnabled">false</item> <!-- the drawable shows it, in shape -->
         <item name="android:fontVariationSettings">"'wght' 500"</item>
         <item name="android:stateListAnimator">@null</item>
         <item name="android:textAllCaps">false</item>
@@ -108,6 +155,7 @@
 
     <style name="Birdy.Popup" parent="@android:style/Widget.Material.PopupMenu">
         <item name="android:popupBackground">@drawable/popup</item>
+        <item name="android:dropDownHorizontalOffset">20dp</item> <!-- off the screen edge, near the text pressed -->
     </style>
 
     <style name="Birdy.PopupText" parent="@android:style/TextAppearance.Material.Widget.PopupMenu.Large">

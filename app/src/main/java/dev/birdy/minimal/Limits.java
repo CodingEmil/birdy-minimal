@@ -171,9 +171,12 @@ final class Limits {
         }
 
         // Short summary for lists: "1 h · morgens 05:00–09:00 · abends 21:00–00:00".
-        String summary() {
+        String summary() { return summary(duration(dailyMinutes) + " am Tag"); }
+
+        // daily: how to put the daily limit, if there is one.
+        String summary(String daily) {
             List<String> parts = new ArrayList<>();
-            if (dailyMinutes > 0) parts.add(duration(dailyMinutes) + " am Tag");
+            if (dailyMinutes > 0) parts.add(daily);
             if (morning != null) parts.add("morgens " + clock(morning.start) + "–" + clock(morning.end));
             if (evening != null) parts.add("abends " + clock(evening.start) + "–" + clock(evening.end));
             if (ask) parts.add(pauseMinutes > 0 ? "fragt, " + duration(pauseMinutes) + " Pause" : "fragt vor dem Öffnen");

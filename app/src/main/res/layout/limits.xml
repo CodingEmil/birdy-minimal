@@ -4,6 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
+    android:defaultFocusHighlightEnabled="false"
     android:fitsSystemWindows="true"
     android:scrollbars="none">
 
@@ -21,19 +22,14 @@
             android:text="Einstellungen" />
 
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="-2dp"
-            android:fontVariationSettings="'wght' 250"
-            android:text="Zeitlimits"
-            android:textColor="@android:color/white"
-            android:textSize="48sp" />
+            style="@style/Birdy.PageTitle"
+            android:text="Zeitlimits" />
 
         <TextView
             style="@style/Birdy.Line"
             android:layout_marginTop="16dp"
             android:text="Pro App ein Tageslimit, Schonzeiten morgens und abends, und vor jedem Öffnen die Frage, wie lange du bleiben willst."
-            android:textColor="#B3B3B3" />
+            android:textColor="@color/soft" />
 
         <TextView
             style="@style/Birdy.Eyebrow"
@@ -54,13 +50,8 @@
 
         <TextView
             android:id="@+id/limits_add"
-            style="@style/Birdy.Line"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center_vertical"
-            android:minHeight="48dp"
-            android:text="App hinzufügen  →"
-            android:textColor="@color/item_text" />
+            style="@style/Birdy.Link"
+            android:text="App hinzufügen  →" />
 
         <TextView
             style="@style/Birdy.Eyebrow"

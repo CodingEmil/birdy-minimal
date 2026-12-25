@@ -4,6 +4,30 @@ Neues kommt sofort unter „Unveröffentlicht“. Eine Beta (`v1.4-beta.2`) beko
 
 ## Unveröffentlicht
 
+## 1.5-beta.7
+
+### Neu
+- **Tageslimit als Balken:** Unter „Zeitlimits“ zeigt ein Balken pro App, wie viel vom Tageslimit heute schon weg ist.
+- **Startbildschirm im Querformat:** Quer gehalten steht die Uhr links und deine Apps rechts daneben.
+
+### Verbessert
+- **Suche versteht mehr:** „uber“ findet Übersetzer, „playstore“ den Play Store und „tube“ YouTube. Umbenannte Apps findest du auch unter ihrem ursprünglichen Namen.
+- **Schönere Einstellungen:** Neue Schalter in Schwarz und Weiß, und jede Erklärung steht direkt bei ihrer Zeile. Auch sie lässt sich antippen.
+- **Menüs und Dialoge aus einem Guss:** Die Auswahl der Schonzeiten sieht jetzt aus wie der Rest von Birdy. Die Home-Taste schließt offene Menüs und Dialoge.
+- **Kleine Displays und große Schrift:** Die Uhr passt sich der Höhe an, und die Zeitabfrage lässt sich scrollen, wenn nicht alles Platz hat.
+
+### Behoben
+- **Zurück auf der Sperrseite:** Unter Android 16 blitzte nach „Zurück“ die gesperrte App auf. Jetzt landest du auf dem Startscreen.
+- **Schrift unter Android 8:** Alle Texte waren haarfein und kaum lesbar.
+- **Zeitlimits um Mitternacht:** Eine App, die über Mitternacht offen bleibt, zählt ab 0 Uhr mit. Schonzeiten stimmen auch am Tag der Zeitumstellung.
+- **Temperatur neben dem Datum:** Sie verschiebt die Uhr nicht mehr. Nach einem Handywechsel lässt sie sich wieder einschalten.
+
+### Intern
+- Die CI prüft zusätzlich mit Android Lint; Warnungen brechen den Build ab. Begründete Ausnahmen stehen in `app/build.gradle.kts`.
+- Schrift neu gebaut (`tools/font.py`): Standardgewicht 400 statt 100, nur der genutzte Bereich 250–500, 10 KB kleiner.
+- Graustufen liegen an einer Stelle (`res/values/colors.xml`), alle für Text mit mindestens 4,5:1 Kontrast auf Schwarz.
+- README neu gestaltet; `tools/readme_images.py` baut ihre Bilder aus Screenshots.
+
 ## 1.5-beta.6
 
 ### Neu

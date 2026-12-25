@@ -11,103 +11,122 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
+        <!-- Clock above apps; in landscape side by side (applyOrientation in code). -->
         <LinearLayout
+            android:id="@+id/columns"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:paddingHorizontal="32dp"
-            android:paddingTop="56dp">
+            android:baselineAligned="false"
+            android:orientation="vertical">
 
             <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:id="@+id/clock"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:clipToPadding="false"
+                android:orientation="vertical"
+                android:paddingHorizontal="32dp"
+                android:paddingTop="56dp">
+
+                <!-- The temperature is padded for touch and takes no more room than the date: not aligned by baseline, and with
+                     both margins, as Android ignores a negative layout_marginVertical. -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <TextClock
+                        android:id="@+id/date"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontVariationSettings="'wght' 500"
+                        android:letterSpacing="0.18"
+                        android:textAllCaps="true"
+                        android:textColor="@color/muted"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/temperature"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="-16dp"
+                        android:layout_marginBottom="-16dp"
+                        android:minWidth="48dp"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="16dp"
+                        android:fontVariationSettings="'wght' 500"
+                        android:letterSpacing="0.18"
+                        android:textColor="@color/muted"
+                        android:textSize="13sp"
+                        android:visibility="gone" />
+                </LinearLayout>
 
                 <TextClock
-                    android:id="@+id/date"
+                    android:id="@+id/hours"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontVariationSettings="'wght' 500"
-                    android:letterSpacing="0.18"
-                    android:textAllCaps="true"
-                    android:textColor="#8C8C8C"
-                    android:textSize="13sp" />
+                    android:layout_marginStart="-6dp"
+                    android:layout_marginTop="4dp"
+                    android:fontVariationSettings="'wght' 250"
+                    android:format12Hour="hh"
+                    android:format24Hour="HH"
+                    android:includeFontPadding="false"
+                    android:textColor="@android:color/white"
+                    android:textSize="120dp" />
 
-                <TextView
-                    android:id="@+id/temperature"
+                <TextClock
+                    android:id="@+id/minutes"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginVertical="-16dp"
-                    android:minWidth="48dp"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="16dp"
-                    android:fontVariationSettings="'wght' 500"
-                    android:letterSpacing="0.18"
-                    android:textColor="#8C8C8C"
-                    android:textSize="13sp"
-                    android:visibility="gone" />
+                    android:layout_marginStart="-6dp"
+                    android:layout_marginTop="-30dp"
+                    android:fontVariationSettings="'wght' 250"
+                    android:format12Hour="mm"
+                    android:format24Hour="mm"
+                    android:includeFontPadding="false"
+                    android:textColor="@color/minutes"
+                    android:textSize="120dp" />
             </LinearLayout>
 
-            <TextClock
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="-6dp"
-                android:layout_marginTop="4dp"
-                android:fontVariationSettings="'wght' 250"
-                android:format12Hour="hh"
-                android:format24Hour="HH"
-                android:includeFontPadding="false"
-                android:textColor="@android:color/white"
-                android:textSize="120sp" />
-
-            <TextClock
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="-6dp"
-                android:layout_marginTop="-30dp"
-                android:fontVariationSettings="'wght' 250"
-                android:format12Hour="mm"
-                android:format24Hour="mm"
-                android:includeFontPadding="false"
-                android:textColor="#5E5E5E"
-                android:textSize="120sp" />
-        </LinearLayout>
-
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1">
-
-            <!-- Scrolls only when an open group does not fit; otherwise vertical swipes belong to the drawer. -->
-            <ScrollView
-                android:id="@+id/favorites_scroll"
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:fadingEdgeLength="48dp"
-                android:overScrollMode="never"
-                android:requiresFadingEdge="vertical"
-                android:scrollbars="none">
+                android:layout_height="0dp"
+                android:layout_weight="1">
 
-                <LinearLayout
-                    android:id="@+id/favorites"
+                <!-- Scrolls only when an open group does not fit; otherwise vertical swipes belong to the drawer. -->
+                <ScrollView
+                    android:id="@+id/favorites_scroll"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingBottom="8dp" />
-            </ScrollView>
+                    android:layout_height="match_parent"
+                    android:defaultFocusHighlightEnabled="false"
+                    android:fadingEdgeLength="48dp"
+                    android:overScrollMode="never"
+                    android:requiresFadingEdge="vertical"
+                    android:scrollbars="none">
 
-            <TextView
-                android:id="@+id/hint"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontVariationSettings="'wght' 350"
-                android:lineSpacingExtra="4dp"
-                android:paddingHorizontal="32dp"
-                android:text="Hochwischen für alle Apps.\nLange drücken, um eine App hier anzuheften\noder in eine Gruppe zu legen."
-                android:textColor="#8C8C8C"
-                android:textSize="15sp" />
-        </FrameLayout>
+                    <LinearLayout
+                        android:id="@+id/favorites"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingBottom="8dp" />
+                </ScrollView>
+
+                <TextView
+                    android:id="@+id/hint"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontVariationSettings="'wght' 350"
+                    android:lineSpacingExtra="4dp"
+                    android:paddingHorizontal="32dp"
+                    android:text="Hochwischen für alle Apps.\nLange drücken, um eine App hier anzuheften\noder in eine Gruppe zu legen."
+                    android:textColor="@color/muted"
+                    android:textSize="15sp" />
+            </FrameLayout>
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -205,13 +224,13 @@
                 android:background="@drawable/pill"
                 android:drawableStart="@drawable/ic_search"
                 android:drawablePadding="12dp"
-                android:drawableTint="#8C8C8C"
+                android:drawableTint="@color/muted"
                 android:hint="Suchen"
                 android:imeOptions="actionGo"
                 android:inputType="text|textNoSuggestions"
                 android:paddingHorizontal="20dp"
                 android:textColor="@android:color/white"
-                android:textColorHint="#6B6B6B"
+                android:textColorHint="@color/faint"
                 android:textSize="17sp" />
 
             <!-- Only with the Google app installed (applyLens in code). -->
@@ -224,7 +243,7 @@
                 android:contentDescription="Google Lens"
                 android:scaleType="center"
                 android:src="@drawable/ic_lens"
-                android:tint="#8C8C8C"
+                android:tint="@color/muted"
                 android:visibility="gone" />
         </FrameLayout>
     </LinearLayout>

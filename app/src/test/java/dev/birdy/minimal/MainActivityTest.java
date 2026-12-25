@@ -617,11 +617,67 @@ public class MainActivityTest {
         enterName(" Musik ");
         assertEquals(Arrays.asList("Musik"), homeRows(a));
         assertEquals(key("Spotify") + "\tMusik", prefs.getString(AppNames.KEY, ""));
+        type(a, "spot");
+        assertEquals("still found under its own name", Arrays.asList("Musik"), shown(a));
+        type(a, "");
         homeRow(a, "Musik").performLongClick();
         pick("Umbenennen…");
         enterName("");
         assertEquals(Arrays.asList("Spotify"), homeRows(a));
         assertEquals("", prefs.getString(AppNames.KEY, ""));
+    }
+
+    @Test
+    public void pressingHomeClosesAnOpenDialog() throws Exception {
+        prefs.edit().putString("favorites", key("Spotify")).commit();
+        installApps(LABELS);
+        ActivityController<MainActivity> c = start();
+        homeRow(c.get(), "Spotify").performLongClick();
+        pick("Umbenennen…");
+        android.app.AlertDialog open = dialog();
+        assertTrue(open.isShowing());
+        c.newIntent(new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME));
+        idle();
+        assertFalse(open.isShowing());
+    }
+
+    @Test
+    public void searchKnowsCapitalsEvenWhenNamesShowInSmallLetters() throws Exception {
+        prefs.edit().putBoolean(MainActivity.LOWERCASE, true).commit();
+        installApps(LABELS);
+        MainActivity a = start().get();
+        swipeUp(a);
+        type(a, "tube");
+        assertEquals(Arrays.asList("youtube"), shown(a));
+    }
+
+    @Test
+    public void sidewaysTheClockSitsNextToTheApps() throws Exception {
+        prefs.edit().putString("favorites", key("Spotify") + "\n" + key("Kalender")).commit();
+        installApps(LABELS);
+        ActivityController<MainActivity> c = start();
+        View clock = c.get().findViewById(R.id.clock), apps = c.get().findViewById(R.id.favorites_scroll);
+        assertEquals("upright: apps below the clock", clock.getBottom(), ((View) apps.getParent()).getTop());
+        RuntimeEnvironment.setQualifiers("+land");
+        c.configurationChange(context.getResources().getConfiguration());
+        idle();
+        clock = c.get().findViewById(R.id.clock);
+        apps = c.get().findViewById(R.id.favorites_scroll);
+        assertEquals("sideways: apps beside it", clock.getRight(), ((View) apps.getParent()).getLeft());
+        View minutes = c.get().findViewById(R.id.minutes);
+        assertTrue("the minutes fit", minutes.getBottom() <= clock.getHeight() + minutes.getHeight() / 4);
+        shot(c.get(), "22-landscape");
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h560dp-xhdpi")
+    public void onAShortScreenTheClockShrinksInsteadOfBeingCutOff() throws Exception {
+        installApps(LABELS);
+        MainActivity a = start().get();
+        View clock = a.findViewById(R.id.clock), minutes = a.findViewById(R.id.minutes);
+        assertTrue(((android.widget.TextView) minutes).getTextSize() < 120 * 2);
+        assertTrue(minutes.getBottom() <= clock.getHeight() + minutes.getHeight() / 4);
+        shot(a, "23-short");
     }
 
     @Test
@@ -652,6 +708,7 @@ public class MainActivityTest {
         longPressInList(a, "Spotify");
         android.view.Menu m = org.robolectric.shadows.ShadowPopupMenu.getLatestPopupMenu().getMenu();
         assertFalse("no free slot for another pin", m.findItem(1).isEnabled());
+        assertEquals("and the menu says why", "Startscreen ist voll", m.findItem(1).getTitle().toString());
     }
 
     @Test
@@ -1067,7 +1124,7 @@ public class MainActivityTest {
         prefs.edit().putBoolean("web", false).commit();
         idle();
         type(a, "xyzq");
-        assertTrue(suggestions(a, R.id.suggestions_bottom).isEmpty());
+        assertEquals("says so, instead of an empty screen", Arrays.asList("Keine Treffer"), suggestions(a, R.id.suggestions_bottom));
         enter(a);
         assertNull(shadowOf(a).getNextStartedActivity());
         type(a, "");

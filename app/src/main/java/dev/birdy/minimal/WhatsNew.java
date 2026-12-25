@@ -151,7 +151,7 @@ final class WhatsNew {
                 label.setAllCaps(true);
                 label.setLetterSpacing(0.18f);
                 label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-                label.setTextColor(0xFF8C8C8C);
+                label.setTextColor(context.getColor(R.color.muted));
                 label.setFontVariationSettings("'wght' 500");
                 label.setPaddingRelative(0, Math.round((first ? 4 : 22) * dp), 0, Math.round(2 * dp));
                 list.addView(label);
@@ -169,7 +169,7 @@ final class WhatsNew {
                 TextView detail = new TextView(context);
                 detail.setText(item.detail);
                 detail.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-                detail.setTextColor(0xFFA6A6A6);
+                detail.setTextColor(context.getColor(R.color.soft));
                 detail.setLineSpacing(2 * dp, 1f);
                 detail.setFontVariationSettings("'wght' 350");
                 detail.setPaddingRelative(0, Math.round(2 * dp), 0, 0);

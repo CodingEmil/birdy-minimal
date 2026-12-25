@@ -34,6 +34,7 @@ public class LimitActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.limit);
+        Rows.join(findViewById(android.R.id.content));
         pkg = getIntent().getStringExtra(PKG);
         ((TextView) findViewById(R.id.limit_app)).setText(getIntent().getStringExtra(LABEL));
         used = findViewById(R.id.limit_used);
@@ -115,9 +116,11 @@ public class LimitActivity extends Activity {
         eveningTime.setVisibility(a.evening != null ? View.VISIBLE : View.GONE);
         if (a.morning != null) morningTime.setText(Limits.clock(a.morning.start) + " bis " + Limits.clock(a.morning.end) + " Uhr  →");
         if (a.evening != null) eveningTime.setText(Limits.clock(a.evening.start) + " bis " + Limits.clock(a.evening.end) + " Uhr  →");
-        used.setText(Usage.hasUsageAccess(this)
-                ? "Heute genutzt: " + Limits.duration((int) (Usage.todayMs(this, pkg) / Limits.MINUTE))
-                : "Nutzungszeit unbekannt: Nutzungsdatenzugriff fehlt (unten).");
+        boolean known = Usage.hasUsageAccess(this);
+        long today = known ? Usage.todayMs(this, pkg) : 0;
+        used.setText(!known ? "Nutzungszeit unbekannt: Nutzungsdatenzugriff fehlt (unten)."
+                : "Heute genutzt: " + Limits.duration((int) (today / Limits.MINUTE)) + (a.dailyMinutes > 0 ? " von " + Limits.duration(a.dailyMinutes) : ""));
+        UsageBar.show(used, today, known ? a.dailyMinutes : 0);
     }
 
     private void pickPause() {

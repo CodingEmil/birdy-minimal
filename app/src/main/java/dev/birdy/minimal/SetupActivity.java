@@ -20,6 +20,7 @@ public class SetupActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.setup);
+        Rows.join(findViewById(android.R.id.content));
         status = findViewById(R.id.status);
         action = findViewById(R.id.action);
         action.setOnClickListener(v -> openHomeSettings());

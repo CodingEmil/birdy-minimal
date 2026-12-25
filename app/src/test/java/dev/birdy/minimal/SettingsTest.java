@@ -65,6 +65,16 @@ public class SettingsTest {
     }
 
     @Test
+    public void theExplanationBelongsToItsRow() {
+        ListSettingsActivity list = Robolectric.buildActivity(ListSettingsActivity.class).setup().get();
+        Switch bottom = list.findViewById(R.id.bottom);
+        android.view.ViewGroup page = (android.view.ViewGroup) bottom.getParent();
+        page.getChildAt(page.indexOfChild(bottom) + 1).performClick();
+        assertEquals("tapping the text below flips the switch", true, bottom.isChecked());
+        assertEquals(true, prefs.getBoolean("bottom", false));
+    }
+
+    @Test
     public void switchesKeepTheirSettingsOnTheirPages() throws Exception {
         HomeSettingsActivity home = Robolectric.buildActivity(HomeSettingsActivity.class).setup().get();
         TimeLimitTest.shot(home, "17-settings-home");

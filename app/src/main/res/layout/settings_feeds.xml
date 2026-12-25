@@ -4,6 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
+    android:defaultFocusHighlightEnabled="false"
     android:fitsSystemWindows="true"
     android:scrollbars="none">
 
@@ -28,7 +29,7 @@
             style="@style/Birdy.Line"
             android:layout_marginTop="16dp"
             android:text="YouTube und Instagram bleiben nutzbar. Öffnest du Shorts oder Reels, geht Birdy zurück: sofort oder wenn deine Zeit für heute um ist."
-            android:textColor="#B3B3B3" />
+            android:textColor="@color/soft" />
 
         <TextView
             style="@style/Birdy.Eyebrow"
@@ -81,7 +82,7 @@
 
         <TextView
             android:id="@+id/feeds_setup_hint"
-            style="@style/Birdy.Hint"
+            style="@style/Birdy.RowHint"
             android:visibility="gone"
             android:text="Noch aus: Ohne sie sperrt Birdy weder Shorts noch Reels." />
 

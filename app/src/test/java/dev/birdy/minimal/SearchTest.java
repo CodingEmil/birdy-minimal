@@ -20,6 +20,28 @@ public class SearchTest {
     }
 
     @Test
+    public void accentsAndUmlautsDoNotMatter() {
+        assertEquals(Search.START, Search.rank("Übersetzer", "uber"));
+        assertEquals(Search.START, Search.rank("Übersetzer", "Üb"));
+        assertEquals(Search.WORD, Search.rank("Mein Café", "cafe"));
+        assertEquals(Search.START, Search.rank("Straßenbahn", "strass"));
+    }
+
+    @Test
+    public void spacesAndHyphensDoNotMatter() {
+        assertEquals(Search.START, Search.rank("Play Store", "playst"));
+        assertEquals(Search.START, Search.rank("K-9 Mail", "k9"));
+        assertEquals(Search.WORD, Search.rank("Google Play Store", "playst"));
+    }
+
+    @Test
+    public void aCapitalInsideAWordStartsAWord() {
+        assertEquals(Search.WORD, Search.rank("YouTube", "tube"));
+        assertEquals(Search.WORD, Search.rank("WhatsApp", "app"));
+        assertEquals(Search.NONE, Search.rank("Youtube", "tube"));
+    }
+
+    @Test
     public void middleOfAWordDoesNotMatch() {
         assertEquals(Search.NONE, Search.rank("Google Maps", "aps"));
         assertEquals(Search.NONE, Search.rank("Kamera", "mera"));

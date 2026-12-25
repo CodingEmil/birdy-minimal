@@ -1,9 +1,9 @@
 package dev.birdy.minimal;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -36,9 +36,10 @@ public class SessionActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.session);
-        findViewById(R.id.session_cancel).setOnClickListener(v -> goHome());
+        findViewById(R.id.session_cancel).setOnClickListener(v -> Cover.goHome(this));
+        Cover.backGoesHome(this);
         bind(getIntent());
-        BlockActivity.reveal(findViewById(R.id.session_content)); // only when it appears
+        Cover.reveal(findViewById(R.id.session_content)); // only when it appears
     }
 
     @Override
@@ -55,7 +56,7 @@ public class SessionActivity extends Activity {
             open();
             return;
         }
-        String label = label(pkg);
+        String label = AppNames.of(this, pkg);
         ((TextView) findViewById(R.id.session_title)).setText(intent.getStringExtra(BlockActivity.TITLE));
         ((TextView) findViewById(R.id.session_app)).setText(label);
         ((TextView) findViewById(R.id.session_question)).setText(intent.getStringExtra(BlockActivity.DETAIL));
@@ -105,7 +106,7 @@ public class SessionActivity extends Activity {
         java.util.regex.Matcher unit = java.util.regex.Pattern.compile("[^0-9\\s]+").matcher(text);
         while (unit.find()) {
             s.setSpan(new RelativeSizeSpan(0.42f), unit.start(), unit.end(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            s.setSpan(new ForegroundColorSpan(0xFF8C8C8C), unit.start(), unit.end(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            s.setSpan(new ForegroundColorSpan(getColor(R.color.muted)), unit.start(), unit.end(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         TextView tile = new TextView(this);
         tile.setText(s);
@@ -126,22 +127,9 @@ public class SessionActivity extends Activity {
         finish();
     }
 
-    private String label(String pkg) {
-        try {
-            PackageManager pm = getPackageManager();
-            return pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString();
-        } catch (PackageManager.NameNotFoundException e) {
-            return pkg;
-        }
-    }
-
+    @SuppressLint("GestureBackNavigation")
     @Override
-    public void onBackPressed() {
-        goHome();
-    }
-
-    private void goHome() {
-        startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        finish();
+    public void onBackPressed() { // Android 12 and older; later ones use the callback from Cover
+        Cover.goHome(this);
     }
 }

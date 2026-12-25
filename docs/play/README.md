@@ -82,7 +82,7 @@ A second, separate and optional service "Birdy Shorts & Reels" lets users block 
   4. In den Bedienungshilfen „Birdy Zeitlimits“ einschalten.
   5. Zurück zum Startscreen, YouTube über eine Benachrichtigung oder „Zuletzt verwendet“ öffnen → Birdys Sperrseite erscheint.
   6. Kurz zeigen, dass sich der strenge Modus in den Bedienungshilfen wieder ausschalten lässt.
-  7. Für „Birdy Shorts & Reels“: Birdy-App → „YouTube Shorts sperren“ einschalten → **den Hinweis zeigen** → „Zustimmen“ → in den Bedienungshilfen „Birdy Shorts & Reels“ einschalten → YouTube öffnen, auf „Shorts“ tippen → Birdy geht zurück, Hinweis „YouTube Shorts sind gesperrt“. Optional: ein Short ins Bild-im-Bild-Fenster schicken → Birdy schließt es.
+  7. Für „Birdy Shorts & Reels“: Birdy-App → „YouTube Shorts sperren“ einschalten → **den Hinweis zeigen** → „Zustimmen“ → in den Bedienungshilfen „Birdy Shorts & Reels“ einschalten → YouTube öffnen, auf „Shorts“ tippen → Birdy geht zurück und sagt in einem kurzen Hinweis, dass Shorts gesperrt sind. Optional: ein Short ins Bild-im-Bild-Fenster schicken → Birdy schließt es.
 
 Weitere Berechtigungen (Nutzungsdatenzugriff, Apps deinstallieren anfragen, Benachrichtigungsleiste öffnen, Hintergrundbild) brauchen keine eigene Deklaration. Fragt die Console doch nach einer, gilt dieselbe Begründung wie in der Datenschutzerklärung.
 

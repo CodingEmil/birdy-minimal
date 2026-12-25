@@ -29,6 +29,6 @@
             android:layout_marginHorizontal="32dp"
             android:layout_marginTop="10dp"
             android:layout_marginBottom="14dp"
-            android:background="#2E2E2E" />
+            android:background="@color/line" />
     </LinearLayout>
 </FrameLayout>

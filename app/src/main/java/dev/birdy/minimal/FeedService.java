@@ -170,6 +170,7 @@ public class FeedService extends AccessibilityService {
         view.setText(text);
         view.setTextColor(Color.WHITE);
         view.setTextSize(16);
+        view.setGravity(Gravity.CENTER); // long ones wrap
         view.setTypeface(getResources().getFont(R.font.outfit));
         view.setPadding(Math.round(20 * dp), Math.round(12 * dp), Math.round(20 * dp), Math.round(12 * dp));
         GradientDrawable background = new GradientDrawable();

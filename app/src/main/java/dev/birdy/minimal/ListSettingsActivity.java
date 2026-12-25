@@ -16,6 +16,7 @@ public class ListSettingsActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.settings_list);
+        Rows.join(findViewById(android.R.id.content));
         SharedPreferences prefs = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE);
         SetupActivity.bindSwitch(this, R.id.top_apps, "top", false);
         SetupActivity.bindSwitch(this, R.id.newest, "newest", false);

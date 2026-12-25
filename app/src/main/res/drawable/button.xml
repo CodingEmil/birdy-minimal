@@ -3,6 +3,9 @@
     <item android:state_pressed="true">
         <shape><solid android:color="#CFCFCF" /><corners android:radius="28dp" /></shape>
     </item>
+    <item android:state_focused="true"> <!-- keyboard or D-pad -->
+        <shape><solid android:color="#FFFFFF" /><stroke android:width="4dp" android:color="@color/muted" /><corners android:radius="28dp" /></shape>
+    </item>
     <item>
         <shape><solid android:color="#FFFFFF" /><corners android:radius="28dp" /></shape>
     </item>

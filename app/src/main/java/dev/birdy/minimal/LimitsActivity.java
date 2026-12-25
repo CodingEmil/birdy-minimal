@@ -9,7 +9,12 @@ import android.os.Bundle;
 import android.os.Process;
 import android.text.Editable;
 import android.text.InputType;
+import android.text.SpannableString;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
 import android.text.TextWatcher;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -32,6 +37,7 @@ public class LimitsActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.limits);
+        Rows.join(findViewById(android.R.id.content));
         findViewById(R.id.limits_add).setOnClickListener(v -> pickApp());
     }
 
@@ -46,39 +52,54 @@ public class LimitsActivity extends Activity {
     private void render() {
         LinearLayout list = findViewById(R.id.limits_list);
         list.removeAllViews();
-        PackageManager pm = getPackageManager();
+        boolean known = Usage.hasUsageAccess(this);
+        Usage.Today today = new Usage.Today(this);
         for (Limits.AppLimit a : Usage.load(this).all()) {
-            String label;
-            try {
-                label = pm.getApplicationLabel(pm.getApplicationInfo(a.pkg, 0)).toString();
-            } catch (PackageManager.NameNotFoundException e) {
-                continue; // not installed right now; the limit stays saved
-            }
+            if (!installed(a.pkg)) continue; // the limit stays saved
+            String label = AppNames.of(this, a.pkg);
+            boolean counts = known && a.dailyMinutes > 0;
             TextView row = new TextView(this, null, 0, R.style.Birdy_Line);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             lp.topMargin = Math.round(10 * getResources().getDisplayMetrics().density);
+            if (counts) lp.bottomMargin = lp.topMargin;
             row.setLayoutParams(lp);
-            android.text.SpannableStringBuilder text = new android.text.SpannableStringBuilder(label).append('\n');
-            int start = text.length();
-            text.append(a.summary());
-            text.setSpan(new android.text.style.ForegroundColorSpan(0xFF8C8C8C), start, text.length(), 0);
-            text.setSpan(new android.text.style.RelativeSizeSpan(0.82f), start, text.length(), 0);
-            row.setText(text);
+            long used = counts ? today.ms(a.pkg) : 0;
+            String usedOf = "Heute " + Limits.duration((int) (used / Limits.MINUTE)) + " von " + Limits.duration(a.dailyMinutes);
+            row.setText(new SpannableStringBuilder(label).append(dim("\n" + (counts ? a.summary(usedOf) : a.summary()))));
             row.setTextColor(getColorStateList(R.color.item_text));
             row.setMinHeight(Math.round(48 * getResources().getDisplayMetrics().density));
+            if (counts) UsageBar.show(row, used, a.dailyMinutes);
             row.setOnClickListener(v -> LimitActivity.open(this, a.pkg, label));
             list.addView(row);
         }
         findViewById(R.id.limits_empty).setVisibility(list.getChildCount() == 0 ? View.VISIBLE : View.GONE);
     }
 
+    private boolean installed(String pkg) {
+        try {
+            getPackageManager().getApplicationInfo(pkg, 0);
+            return true;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
+    // The second line of a row: smaller and grey.
+    private CharSequence dim(String line) {
+        SpannableString text = new SpannableString(line.replaceAll("(\\d) (h|min)\\b", "$1\u00a0$2")); // no line break inside "10 min"
+        text.setSpan(new ForegroundColorSpan(getColor(R.color.muted)), 0, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        text.setSpan(new RelativeSizeSpan(0.82f), 0, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return text;
+    }
+
     // All apps with a launcher entry, alphabetical, except Birdy itself; a search field on top narrows them,
     // names starting with the query first (as in the app list), and Enter takes the first.
     private void pickApp() {
         Map<String, String> byPkg = new LinkedHashMap<>();
+        Map<String, String> names = AppNames.parse(getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE).getString(AppNames.KEY, ""));
         for (LauncherActivityInfo info : getSystemService(LauncherApps.class).getActivityList(null, Process.myUserHandle())) {
             String pkg = info.getComponentName().getPackageName();
-            if (!pkg.equals(getPackageName())) byPkg.putIfAbsent(pkg, info.getLabel().toString());
+            if (!pkg.equals(getPackageName())) byPkg.putIfAbsent(pkg, names.getOrDefault(info.getComponentName().flattenToString(), info.getLabel().toString()));
         }
         List<Map.Entry<String, String>> apps = new ArrayList<>(byPkg.entrySet());
         Collator collator = Collator.getInstance();
@@ -93,7 +114,7 @@ public class LimitsActivity extends Activity {
         search.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         search.setImeOptions(EditorInfo.IME_ACTION_GO);
         search.setTextColor(0xFFFFFFFF);
-        search.setHintTextColor(0xFF6B6B6B);
+        search.setHintTextColor(getColor(R.color.faint));
 
         List<Map.Entry<String, String>> shown = new ArrayList<>(apps);
         ArrayAdapter<String> adapter = new ArrayAdapter<String>(this, R.layout.item) {

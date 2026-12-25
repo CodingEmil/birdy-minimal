@@ -105,6 +105,16 @@ public class WeatherTest {
         assertEquals(pixel, Weather.provider(context));
     }
 
+    // After a move to a new phone the settings name a widget that does not exist there.
+    @Test public void aWidgetThatIsGoneSwitchesTheSettingOff() {
+        install("com.google.android.apps.weather", "com.google.android.apps.weather.widget.CurrentForecastWidgetReceiver");
+        android.content.SharedPreferences prefs = context.getSharedPreferences(MainActivity.PREFS, Context.MODE_PRIVATE);
+        prefs.edit().putInt(Weather.KEY, 9999).commit();
+        HomeSettingsActivity page = org.robolectric.Robolectric.buildActivity(HomeSettingsActivity.class).setup().get();
+        assertEquals(false, ((android.widget.Switch) page.findViewById(R.id.weather)).isChecked());
+        assertEquals(false, prefs.contains(Weather.KEY));
+    }
+
     @Test public void errorStateHasNoTemperature() {
         assertNull(Weather.temperature(widget(text("Ort nicht verfügbar", 12), text("Einstellungen", 12)), null));
     }

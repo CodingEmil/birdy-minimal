@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Birdy is black, white and a few greys. Greys for text keep a contrast of at least 4.5:1 on black. -->
+<resources>
+    <color name="soft">#B3B3B3</color> <!-- running text next to white headings, icons in rows -->
+    <color name="muted">#8C8C8C</color> <!-- labels, explanations, the date -->
+    <color name="faint">#7A7A7A</color> <!-- small extras: the number of apps in a group, field hints -->
+    <color name="minutes">#5E5E5E</color> <!-- the big minutes; large type, so darker is fine -->
+    <color name="surface">#141414</color> <!-- tiles, search field, corner icons -->
+    <color name="raised">#1C1C1C</color> <!-- menus and dialogs -->
+    <color name="pressed">#2B2B2B</color>
+    <color name="line">#2E2E2E</color> <!-- dividers, the empty part of a bar -->
+</resources>

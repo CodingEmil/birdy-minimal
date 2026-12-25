@@ -19,6 +19,7 @@ public class FeedsActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.settings_feeds);
+        Rows.join(findViewById(android.R.id.content));
         SharedPreferences prefs = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE);
         bindFeedSwitch(R.id.block_shorts, R.id.allow_shorts, Feeds.Feed.SHORTS, prefs);
         bindFeedSwitch(R.id.block_reels, R.id.allow_reels, Feeds.Feed.REELS, prefs);
@@ -95,7 +96,7 @@ public class FeedsActivity extends Activity {
         input.setSingleLine(true);
         input.setInputType(InputType.TYPE_CLASS_NUMBER);
         input.setTextColor(Color.WHITE);
-        input.setHintTextColor(0xFF6B6B6B);
+        input.setHintTextColor(getColor(R.color.faint));
         FrameLayout box = new FrameLayout(this);
         int pad = Math.round(24 * dp);
         box.setPaddingRelative(pad, Math.round(8 * dp), pad, 0);

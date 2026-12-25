@@ -1,6 +1,7 @@
 package dev.birdy.minimal;
 
 import android.animation.ValueAnimator;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
@@ -11,6 +12,7 @@ import android.content.pm.LauncherActivityInfo;
 import android.content.pm.LauncherApps;
 import android.content.pm.ResolveInfo;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
@@ -32,6 +34,7 @@ import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
 import android.text.format.DateFormat;
 import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.Menu;
 import android.view.MotionEvent;
 import android.view.VelocityTracker;
@@ -80,6 +83,7 @@ public class MainActivity extends Activity {
     private static final int TOP_COUNT = 5;
     private static final long TOP_WINDOW_MS = 3L * 24 * 60 * 60 * 1000; // "most used" looks back 3 days
     private static final long SETTLE_MS = 340;
+    private static final int CLOCK_DP = 120; // size of the hours and minutes where there is room, as in main.xml
     private static final PathInterpolator SETTLE_CURVE = new PathInterpolator(0.2f, 0f, 0f, 1f);
 
     private LauncherApps launcherApps;
@@ -93,6 +97,8 @@ public class MainActivity extends Activity {
     private Map<String, String> customNames = new HashMap<>(); // names the user gave apps, by key
     private String openGroup; // id of the group unfolded on the home screen, or null
     private View openFirst, openLast; // its header and last row, to scroll them into view
+    private PopupMenu menu; // the long-press menu and the dialog opened last; pressing Home closes them
+    private AlertDialog dialog;
     private boolean arranging; // home shows up/down arrows next to each entry
     private String arrangingGroup; // while arranging: id of the group whose apps get the arrows, or null for home
     private final List<App> all = new ArrayList<>(); // in list order; the adapter shows these or the search matches
@@ -105,7 +111,7 @@ public class MainActivity extends Activity {
     private Collator collator;
 
     private View home, drawer, hint, topSection;
-    private LinearLayout topRows;
+    private LinearLayout topRows, columns, clock;
     private ListView list;
     private EditText search;
     private LinearLayout favoritesView;
@@ -121,6 +127,7 @@ public class MainActivity extends Activity {
     private boolean dragging, listAtTop, shadePulled, homeCanScrollUp, homeCanScrollDown;
     private int touchSlop;
     private float dragDistance, flingVelocity, density;
+    private boolean sideways; // landscape
     private Weather weather;
 
     private final LauncherApps.Callback packagesChanged = new LauncherApps.Callback() {
@@ -170,8 +177,12 @@ public class MainActivity extends Activity {
         applyAccent();
 
         home = findViewById(R.id.home);
-        drawer = findViewById(R.id.drawer);
         favoritesView = findViewById(R.id.favorites);
+        clock = findViewById(R.id.clock);
+        columns = findViewById(R.id.columns);
+        applyOrientation(getResources().getConfiguration());
+        clock.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> { if (b - t != ob - ot) fitClock(b - t); });
+        drawer = findViewById(R.id.drawer);
         favoritesScroll = findViewById(R.id.favorites_scroll);
         hint = findViewById(R.id.hint);
         left = findViewById(R.id.left);
@@ -242,8 +253,9 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
+    @SuppressLint("GestureBackNavigation")
     @Override
-    public void onBackPressed() {
+    public void onBackPressed() { // Android 12 and older; later ones use the callback registered in onCreate
         back();
     }
 
@@ -274,6 +286,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        if (menu != null) menu.dismiss();
+        if (dialog != null) dialog.dismiss();
         stopArranging();
         closeGroup();
         animateTo(false);
@@ -344,6 +358,45 @@ public class MainActivity extends Activity {
         return true;
     }
 
+    // The activity survives rotation (see configChanges in the manifest), so the layout follows by hand.
+    @Override
+    public void onConfigurationChanged(Configuration config) {
+        super.onConfigurationChanged(config);
+        applyOrientation(config);
+    }
+
+    // Upright: the clock above the apps, half the height each. Sideways: next to each other, half the width each.
+    private void applyOrientation(Configuration config) {
+        sideways = config.orientation == Configuration.ORIENTATION_LANDSCAPE;
+        columns.setOrientation(sideways ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+        int match = ViewGroup.LayoutParams.MATCH_PARENT, top = Math.round((sideways ? 24 : 56) * density);
+        for (int i = 0; i < columns.getChildCount(); i++) {
+            columns.getChildAt(i).setLayoutParams(new LinearLayout.LayoutParams(sideways ? 0 : match, sideways ? match : 0, 1));
+        }
+        clock.setPaddingRelative(clock.getPaddingStart(), top, clock.getPaddingEnd(), 0);
+        favoritesView.setPaddingRelative(0, sideways ? top : 0, 0, Math.round(8 * density));
+        fitClock(clock.getHeight());
+    }
+
+    // The digits shrink on short screens instead of being cut off. In dp, so a large system font does not push them out.
+    private void fitClock(int height) {
+        float room = height / density - (sideways ? 24 : 56) - 21 - 16; // minus the padding above, the date and a gap below
+        float size = height == 0 ? CLOCK_DP : Math.max(48, Math.min(CLOCK_DP, room / 2)); // two lines, one digit height each
+        TextView hours = findViewById(R.id.hours), minutes = findViewById(R.id.minutes);
+        if (hours.getTextSize() == size * density) return;
+        clock.post(() -> { // not while the layout that measured the room still runs
+            hours.setTextSize(TypedValue.COMPLEX_UNIT_DIP, size);
+            minutes.setTextSize(TypedValue.COMPLEX_UNIT_DIP, size);
+            // The lines overlap a little, and the digits start left of the margin by the space the font leaves beside them.
+            LinearLayout.LayoutParams top = (LinearLayout.LayoutParams) hours.getLayoutParams(), bottom = (LinearLayout.LayoutParams) minutes.getLayoutParams();
+            bottom.topMargin = Math.round(-size / 4 * density);
+            top.setMarginStart(Math.round(-size / 20 * density));
+            bottom.setMarginStart(top.getMarginStart());
+            hours.setLayoutParams(top); // the start margin only counts once set again
+            minutes.setLayoutParams(bottom);
+        });
+    }
+
     private static boolean contains(View view, MotionEvent ev) {
         int[] at = new int[2];
         view.getLocationInWindow(at);
@@ -388,6 +441,7 @@ public class MainActivity extends Activity {
     }
 
     // Not public API, but what launchers use; needs EXPAND_STATUS_BAR, which is granted at install without a prompt.
+    @SuppressLint("WrongConstant") // the service exists, its name is just not public either
     private void expandNotifications() {
         try {
             Object statusBar = getSystemService("statusbar");
@@ -472,7 +526,7 @@ public class MainActivity extends Activity {
         String query = search.getText().toString();
         List<App> shown = new ArrayList<>(), later = new ArrayList<>();
         for (App app : all) {
-            int rank = Search.rank(app.label, query);
+            int rank = app.rank(query);
             if (rank == Search.START) shown.add(app);
             else if (rank == Search.WORD) later.add(app);
         }
@@ -507,7 +561,7 @@ public class MainActivity extends Activity {
             SpannableStringBuilder text = new SpannableStringBuilder(contact.name).append("  ");
             int start = text.length();
             text.append("Kontakt");
-            text.setSpan(new ForegroundColorSpan(0xFF6B6B6B), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            text.setSpan(new ForegroundColorSpan(getColor(R.color.faint)), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             text.setSpan(new RelativeSizeSpan(0.6f), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             row.setText(text);
             boolean target = bestMatch == null && i == 0;
@@ -520,12 +574,18 @@ public class MainActivity extends Activity {
             SpannableStringBuilder text = new SpannableStringBuilder("„" + query.trim() + "“  ");
             int start = text.length();
             text.append("im Web suchen");
-            text.setSpan(new ForegroundColorSpan(0xFF6B6B6B), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            text.setSpan(new ForegroundColorSpan(getColor(R.color.faint)), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             text.setSpan(new RelativeSizeSpan(0.6f), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             row.setText(text);
             row.setMaxLines(2); // long queries wrap instead of losing their end
             row.setOnClickListener(v -> webSearch(query.trim()));
             rows.add(row);
+        }
+        if (searching && bestMatch == null && rows.isEmpty()) { // say so instead of an empty black screen
+            TextView none = new TextView(this, null, 0, R.style.Birdy_Hint);
+            none.setText("Keine Treffer");
+            none.setPaddingRelative(Math.round(32 * density), Math.round(11 * density), Math.round(32 * density), Math.round(11 * density));
+            rows.add(none);
         }
         if (!atTop) Collections.reverse(rows); // the Enter target sits closest to the search field
         for (View row : rows) box.addView(row);
@@ -635,7 +695,7 @@ public class MainActivity extends Activity {
         TextView row = (TextView) getLayoutInflater().inflate(R.layout.item, favoritesView, false);
         row.setText(groupText(group));
         row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 28);
-        row.setContentDescription("Gruppe " + group.name + ", " + members.size() + " Apps");
+        row.setContentDescription("Gruppe " + group.name + ", " + (members.size() == 1 ? "1 App" : members.size() + " Apps"));
         boolean open = group.id.equals(openGroup);
         if (open) row.setFontVariationSettings("'wght' 500"); // a bit bolder while unfolded
         if (accent != 0) row.setTextColor(open ? ColorStateList.valueOf(accent)
@@ -657,14 +717,14 @@ public class MainActivity extends Activity {
     private void applyAccent() {
         int i = accentIndex(prefs);
         accent = i == 0 ? 0 : ACCENT_COLORS[i];
-        ((TextView) findViewById(R.id.date)).setTextColor(accent != 0 ? accent : 0xFF8C8C8C);
+        ((TextView) findViewById(R.id.date)).setTextColor(accent != 0 ? accent : getColor(R.color.muted));
     }
 
     private CharSequence groupText(Groups.Group group) {
         SpannableStringBuilder text = new SpannableStringBuilder(name(group)).append("  ");
         int start = text.length();
         text.append(String.valueOf(members(group).size()));
-        text.setSpan(new ForegroundColorSpan(0xFF6B6B6B), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        text.setSpan(new ForegroundColorSpan(getColor(R.color.faint)), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         text.setSpan(new RelativeSizeSpan(0.6f), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return text;
     }
@@ -736,22 +796,22 @@ public class MainActivity extends Activity {
     private void arrangeRow(CharSequence text, int sp, int indent, int index, int count, java.util.function.IntConsumer move) {
         int arrow = Math.round(48 * density), end = Math.round(16 * density);
         LinearLayout row = new LinearLayout(this);
-        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPaddingRelative(0, 0, end, 0);
         TextView label = (TextView) getLayoutInflater().inflate(R.layout.item, row, false);
         label.setText(text);
         label.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         label.setPaddingRelative(indent < 0 ? label.getPaddingStart() : indent, label.getPaddingTop(), 0, label.getPaddingBottom());
         row.addView(label, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        row.addView(arrowButton(R.drawable.ic_up, "Nach oben", index > 0, () -> move.accept(-1)), new LinearLayout.LayoutParams(arrow, arrow));
-        row.addView(arrowButton(R.drawable.ic_down, "Nach unten", index < count - 1, () -> move.accept(1)), new LinearLayout.LayoutParams(arrow, arrow));
+        row.addView(arrowButton(R.drawable.ic_up, text + " nach oben", index > 0, () -> move.accept(-1)), new LinearLayout.LayoutParams(arrow, arrow));
+        row.addView(arrowButton(R.drawable.ic_down, text + " nach unten", index < count - 1, () -> move.accept(1)), new LinearLayout.LayoutParams(arrow, arrow));
         favoritesView.addView(row);
     }
 
     private ImageView arrowButton(int icon, String description, boolean enabled, Runnable action) {
         ImageView b = new ImageView(this);
         b.setImageResource(icon);
-        b.setColorFilter(0xFFB3B3B3, PorterDuff.Mode.SRC_IN);
+        b.setColorFilter(getColor(R.color.soft), PorterDuff.Mode.SRC_IN);
         int pad = Math.round(12 * density);
         b.setPadding(pad, pad, pad, pad);
         b.setContentDescription(description);
@@ -802,7 +862,7 @@ public class MainActivity extends Activity {
         if (members.isEmpty()) {
             TextView empty = new TextView(this);
             empty.setText("Leer. Lange auf die Gruppe drücken, um Apps auszuwählen.");
-            empty.setTextColor(0xFF8C8C8C);
+            empty.setTextColor(getColor(R.color.muted));
             empty.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
             empty.setPaddingRelative(indent, Math.round(6 * density), pad, Math.round(10 * density));
             favoritesView.addView(empty);
@@ -902,20 +962,21 @@ public class MainActivity extends Activity {
         boolean pinned = favorites.contains(app.key);
         boolean isLeft = app.key.equals(prefs.getString("left", ""));
         boolean isRight = app.key.equals(prefs.getString("right", ""));
-        PopupMenu popup = new PopupMenu(this, anchor);
-        Menu menu = popup.getMenu();
-        if (inGroup != null) menu.add(0, 7, 0, "Aus „" + name(inGroup) + "“ entfernen");
-        if (inGroup != null && members(inGroup).size() > 1) menu.add(0, 10, 0, "Gruppe anordnen");
-        menu.add(0, 1, 0, pinned ? "Vom Startscreen entfernen" : "Auf den Startscreen")
-                .setEnabled(pinned || homeEntries() < MAX_FAVORITES);
-        menu.add(0, 6, 0, "Zu Gruppe hinzufügen…");
-        if (pinned && homeEntries() > 1) menu.add(0, 9, 0, "Startscreen anordnen");
-        menu.add(0, 2, 0, isLeft ? "Unten links entfernen" : "Unten links");
-        menu.add(0, 3, 0, isRight ? "Unten rechts entfernen" : "Unten rechts");
-        menu.add(0, 11, 0, "Umbenennen…");
-        menu.add(0, 8, 0, "Zeitlimit…");
-        menu.add(0, 4, 0, "App-Info");
-        if ((app.info.getApplicationInfo().flags & ApplicationInfo.FLAG_SYSTEM) == 0) menu.add(0, 5, 0, "Deinstallieren");
+        PopupMenu popup = new PopupMenu(this, anchor, anchor == right ? Gravity.END : Gravity.NO_GRAVITY);
+        Menu items = popup.getMenu();
+        if (inGroup != null) items.add(0, 7, 0, "Aus „" + name(inGroup) + "“ entfernen");
+        if (inGroup != null && members(inGroup).size() > 1) items.add(0, 10, 0, "Gruppe anordnen");
+        boolean full = homeEntries() >= MAX_FAVORITES;
+        items.add(0, 1, 0, pinned ? "Vom Startscreen entfernen" : full ? "Startscreen ist voll" : "Auf den Startscreen")
+                .setEnabled(pinned || !full);
+        items.add(0, 6, 0, "Zu Gruppe hinzufügen…");
+        if (pinned && homeEntries() > 1) items.add(0, 9, 0, "Startscreen anordnen");
+        items.add(0, 2, 0, isLeft ? "Unten links entfernen" : "Unten links");
+        items.add(0, 3, 0, isRight ? "Unten rechts entfernen" : "Unten rechts");
+        items.add(0, 11, 0, "Umbenennen…");
+        items.add(0, 8, 0, "Zeitlimit…");
+        items.add(0, 4, 0, "App-Info");
+        if ((app.info.getApplicationInfo().flags & ApplicationInfo.FLAG_SYSTEM) == 0) items.add(0, 5, 0, "Deinstallieren");
         popup.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case 1:
@@ -958,17 +1019,18 @@ public class MainActivity extends Activity {
             renderHome();
             return true;
         });
+        menu = popup;
         popup.show();
     }
 
     private void showGroupMenu(View anchor, Groups.Group group) {
         PopupMenu popup = new PopupMenu(this, anchor);
-        Menu menu = popup.getMenu();
-        menu.add(0, 1, 0, "Apps auswählen…");
-        if (members(group).size() > 1) menu.add(0, 5, 0, "Apps anordnen");
-        menu.add(0, 2, 0, "Umbenennen");
-        menu.add(0, 3, 0, "Gruppe löschen");
-        if (homeEntries() > 1) menu.add(0, 4, 0, "Startscreen anordnen");
+        Menu items = popup.getMenu();
+        items.add(0, 1, 0, "Apps auswählen…");
+        if (members(group).size() > 1) items.add(0, 5, 0, "Apps anordnen");
+        items.add(0, 2, 0, "Umbenennen");
+        items.add(0, 3, 0, "Gruppe löschen");
+        if (homeEntries() > 1) items.add(0, 4, 0, "Startscreen anordnen");
         popup.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case 1: selectApps(group); break;
@@ -979,6 +1041,7 @@ public class MainActivity extends Activity {
             }
             return true;
         });
+        menu = popup;
         popup.show();
     }
 
@@ -991,7 +1054,7 @@ public class MainActivity extends Activity {
         String[] items = new String[options.size() + 1];
         for (int i = 0; i < options.size(); i++) items[i] = name(options.get(i));
         items[options.size()] = "Neue Gruppe…";
-        new AlertDialog.Builder(this)
+        dialog = new AlertDialog.Builder(this)
                 .setTitle(app.label + " hinzufügen zu")
                 .setItems(items, (d, which) -> {
                     if (which < options.size()) {
@@ -1032,7 +1095,7 @@ public class MainActivity extends Activity {
             labels[i] = all.get(i).label;
             checked[i] = group.apps.contains(all.get(i).key);
         }
-        new AlertDialog.Builder(this)
+        dialog = new AlertDialog.Builder(this)
                 .setTitle(name(group))
                 .setMultiChoiceItems(labels, checked, (d, which, on) -> checked[which] = on)
                 .setNegativeButton("Abbrechen", null)
@@ -1051,7 +1114,7 @@ public class MainActivity extends Activity {
     }
 
     private void confirmDelete(Groups.Group group) {
-        new AlertDialog.Builder(this)
+        dialog = Dialogs.show(new AlertDialog.Builder(this)
                 .setTitle("„" + name(group) + "“ löschen?")
                 .setMessage("Nur die Gruppe verschwindet. Die Apps bleiben in der Liste und an ihren anderen Plätzen.")
                 .setNegativeButton("Abbrechen", null)
@@ -1060,8 +1123,7 @@ public class MainActivity extends Activity {
                     groups.delete(group.id);
                     if (group.id.equals(openGroup)) openGroup = null;
                     saveHome();
-                })
-                .show();
+                }));
     }
 
     // Empty or the app's own name brings that name back.
@@ -1086,12 +1148,12 @@ public class MainActivity extends Activity {
         input.setSingleLine(true);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         input.setTextColor(0xFFFFFFFF);
-        input.setHintTextColor(0xFF6B6B6B);
+        input.setHintTextColor(getColor(R.color.faint));
         FrameLayout box = new FrameLayout(this);
         int pad = Math.round(24 * density);
         box.setPaddingRelative(pad, Math.round(8 * density), pad, 0);
         box.addView(input);
-        AlertDialog dialog = new AlertDialog.Builder(this)
+        dialog = new AlertDialog.Builder(this)
                 .setTitle(title)
                 .setView(box)
                 .setNegativeButton("Abbrechen", null)
@@ -1130,14 +1192,21 @@ public class MainActivity extends Activity {
         final LauncherActivityInfo info;
         final String key;
         final String label;
+        private final String name, original; // as named by the user and by the app, with their capitals: both can be searched
         long installed; // first install time, only filled when sorting by it
 
         App(LauncherActivityInfo info, boolean lowercase, Map<String, String> customNames) {
             this.info = info;
             key = info.getComponentName().flattenToString();
-            String custom = customNames.get(key);
-            String name = custom != null ? custom : info.getLabel().toString();
+            original = info.getLabel().toString();
+            name = customNames.getOrDefault(key, original);
             label = lowercase ? lower(name) : name;
+        }
+
+        // A renamed app still turns up under its own name, after those that show what was typed.
+        int rank(String query) {
+            int rank = Search.rank(name, query);
+            return rank == Search.NONE && Search.rank(original, query) != Search.NONE ? Search.WORD : rank;
         }
 
         @Override

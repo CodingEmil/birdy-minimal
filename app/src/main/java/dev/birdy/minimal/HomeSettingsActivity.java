@@ -30,18 +30,19 @@ public class HomeSettingsActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.settings_home);
+        Rows.join(findViewById(android.R.id.content));
+        if (state != null) weatherId = state.getInt(Weather.KEY, Weather.NONE);
         SharedPreferences prefs = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE);
         SetupActivity.bindSwitch(this, R.id.shade, "shade", true);
         SetupActivity.bindSwitch(this, R.id.hide_status_bar, MainActivity.HIDE_STATUS_BAR, true);
         SetupActivity.bindSwitch(this, R.id.lowercase, MainActivity.LOWERCASE, false);
         bindWeatherSwitch(prefs);
         bindAccent(prefs);
-        findViewById(R.id.black_wallpaper).setOnClickListener(v -> new AlertDialog.Builder(this)
+        findViewById(R.id.black_wallpaper).setOnClickListener(v -> Dialogs.show(new AlertDialog.Builder(this)
                 .setTitle("Hintergrund schwarz machen?")
                 .setMessage("Dein aktuelles Hintergrundbild wird durch Schwarz ersetzt. Der Sperrbildschirm bleibt, wie er ist.")
                 .setNegativeButton("Abbrechen", null)
-                .setPositiveButton("Ersetzen", (dialog, which) -> setBlackWallpaper())
-                .show());
+                .setPositiveButton("Ersetzen", (dialog, which) -> setBlackWallpaper())));
     }
 
     private void bindAccent(SharedPreferences prefs) {
@@ -85,6 +86,9 @@ public class HomeSettingsActivity extends Activity {
             findViewById(R.id.weather_hint).setVisibility(View.GONE);
             return;
         }
+        // A widget id outlives its widget: after a move to a new phone or once the weather app was gone, it points to nothing.
+        int before = prefs.getInt(Weather.KEY, Weather.NONE);
+        if (before != Weather.NONE && !Weather.exists(this, before)) prefs.edit().remove(Weather.KEY).apply();
         weather.setChecked(prefs.getInt(Weather.KEY, Weather.NONE) != Weather.NONE);
         weather.setOnCheckedChangeListener((v, on) -> {
             int saved = prefs.getInt(Weather.KEY, Weather.NONE);
@@ -98,6 +102,13 @@ public class HomeSettingsActivity extends Activity {
             if (Weather.bind(this, weatherId)) weatherBound();
             else startActivityForResult(Weather.bindDialog(this, weatherId), WEATHER);
         });
+    }
+
+    // Android may drop this page while its widget dialog is open; the answer then still finds the id it is about.
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putInt(Weather.KEY, weatherId);
     }
 
     // Some widgets, likely Samsung's, want their own setup before they show anything.

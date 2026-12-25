@@ -1,5 +1,8 @@
 package dev.birdy.minimal;
 
+import android.content.Context;
+import android.content.pm.PackageManager;
+
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -26,6 +29,21 @@ final class AppNames {
             out.append(e.getKey()).append('\t').append(e.getValue());
         }
         return out.toString();
+    }
+
+    // What the screens about a whole app (limits, block, session) call it: the name the user gave it, else its own,
+    // or the package name when it is not installed.
+    static String of(Context context, String pkg) {
+        String saved = context.getSharedPreferences(MainActivity.PREFS, Context.MODE_PRIVATE).getString(KEY, "");
+        for (Map.Entry<String, String> e : parse(saved).entrySet()) {
+            if (e.getKey().startsWith(pkg + "/")) return e.getValue();
+        }
+        try {
+            PackageManager pm = context.getPackageManager();
+            return pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString();
+        } catch (PackageManager.NameNotFoundException e) {
+            return pkg;
+        }
     }
 
     // Tabs and line breaks would break the saved format.

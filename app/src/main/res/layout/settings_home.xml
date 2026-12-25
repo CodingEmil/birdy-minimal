@@ -4,6 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
+    android:defaultFocusHighlightEnabled="false"
     android:fitsSystemWindows="true"
     android:scrollbars="none">
 
@@ -28,7 +29,7 @@
             style="@style/Birdy.Line"
             android:layout_marginTop="16dp"
             android:text="Was der Startbildschirm zeigt und was Wischen dort macht."
-            android:textColor="#B3B3B3" />
+            android:textColor="@color/soft" />
 
         <TextView
             style="@style/Birdy.Eyebrow"
@@ -42,7 +43,7 @@
 
         <TextView
             android:id="@+id/weather_hint"
-            style="@style/Birdy.Hint"
+            style="@style/Birdy.RowHint"
             android:text="Birdy liest die Temperatur aus dem Widget deiner Wetter-App, ohne Internet und ohne Standort. Antippen öffnet die Wetter-App." />
 
         <Switch
@@ -52,7 +53,7 @@
             android:text="Statusleiste ausblenden" />
 
         <TextView
-            style="@style/Birdy.Hint"
+            style="@style/Birdy.RowHint"
             android:text="Uhrzeit, Akku und Symbole oben bleiben auf dem Startscreen verborgen. Vom oberen Rand wischen zeigt sie kurz." />
 
         <Switch
@@ -62,7 +63,7 @@
             android:text="Namen kleingeschrieben" />
 
         <TextView
-            style="@style/Birdy.Hint"
+            style="@style/Birdy.RowHint"
             android:text="App- und Gruppennamen erscheinen nur in Kleinbuchstaben, auf dem Startscreen und in der App-Liste. Ausschalten bringt sie wieder, wie sie heißen." />
 
         <TextView
@@ -70,7 +71,7 @@
             style="@style/Birdy.Link" />
 
         <TextView
-            style="@style/Birdy.Hint"
+            style="@style/Birdy.RowHint"
             android:text="Färbt Datum und Wochentag oben. Eine angetippte Gruppe leuchtet in der Farbe und bleibt so, solange sie offen ist. Zur Wahl: Orange, Grün und Blau." />
 
         <TextView
@@ -79,7 +80,7 @@
             android:text="Hintergrund schwarz machen  →" />
 
         <TextView
-            style="@style/Birdy.Hint"
+            style="@style/Birdy.RowHint"
             android:text="Die App-Übersicht kommt vom System und zeigt dessen Hintergrundbild. In Schwarz geht sie nahtlos in Birdy über. Der Sperrbildschirm bleibt, wie er ist." />
 
         <TextView
@@ -93,7 +94,7 @@
             android:text="Herunterwischen für Benachrichtigungen" />
 
         <TextView
-            style="@style/Birdy.Hint"
+            style="@style/Birdy.RowHint"
             android:text="Auf dem Startscreen nach unten wischen öffnet die Benachrichtigungen, wie beim Wischen vom oberen Rand." />
 
     </LinearLayout>

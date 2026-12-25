@@ -46,6 +46,15 @@ android {
         }
     }
 
+    // Checked by the CI (lintRelease). Birdy speaks one language and has no string resources on purpose, hides
+    // decorative images from screen readers in their style, and sets the clock in dp so it always fits.
+    lint {
+        warningsAsErrors = true
+        disable += setOf("HardcodedText", "SetTextI18n", "ContentDescription", "SpUsage", "Autofill", "UnusedAttribute", "RtlEnabled",
+                "InlinedApi", "NestedWeights", "UselessParent", "ViewConstructor",
+                "AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable", "OldTargetApi") // updates are not a build error
+    }
+
     // Robolectric runs MainActivity on the JVM and needs the merged resources for that.
     testOptions.unitTests.isIncludeAndroidResources = true
 }
