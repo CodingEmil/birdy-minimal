@@ -4,6 +4,11 @@ Neues kommt sofort unter „Unveröffentlicht“. Eine Beta (`v1.4-beta.2`) beko
 
 ## Unveröffentlicht
 
+## 1.5-beta.8
+
+### Behoben
+- **Web-Apps aus Chrome installieren:** Web-Apps und Verknüpfungen aus Chrome lassen sich wieder hinzufügen. Sie erscheinen wie normale Apps in deiner Liste und lassen sich per Langdruck entfernen.
+
 ## 1.5-beta.7
 
 ### Neu

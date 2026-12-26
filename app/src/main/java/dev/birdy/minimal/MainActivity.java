@@ -10,7 +10,9 @@ import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.LauncherActivityInfo;
 import android.content.pm.LauncherApps;
+import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.content.pm.ShortcutInfo;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.Color;
@@ -136,6 +138,7 @@ public class MainActivity extends Activity {
         @Override public void onPackageChanged(String pkg, UserHandle user) { load(); }
         @Override public void onPackagesAvailable(String[] pkgs, UserHandle user, boolean replacing) { load(); }
         @Override public void onPackagesUnavailable(String[] pkgs, UserHandle user, boolean replacing) { load(); }
+        @Override public void onShortcutsChanged(String pkg, List<ShortcutInfo> shortcuts, UserHandle user) { load(); }
     };
 
     // Held in a field: SharedPreferences only keeps a weak reference to listeners.
@@ -509,6 +512,7 @@ public class MainActivity extends Activity {
             sorted.add(app);
             apps.put(app.key, app);
         }
+        loadPinnedShortcuts(sorted, newest);
         sorted.sort(newest
                 ? (a, b) -> Long.compare(b.installed, a.installed)
                 : (a, b) -> collator.compare(a.label, b.label));
@@ -518,6 +522,24 @@ public class MainActivity extends Activity {
         renderHome();
         renderTop();
         applyLens(); // the Google app may have come or gone
+    }
+
+    private void loadPinnedShortcuts(List<App> sorted, boolean newest) {
+        if (!launcherApps.hasShortcutHostPermission()) return;
+        LauncherApps.ShortcutQuery query = new LauncherApps.ShortcutQuery()
+                .setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED);
+        try {
+            List<ShortcutInfo> shortcuts = launcherApps.getShortcuts(query, Process.myUserHandle());
+            if (shortcuts == null) return;
+            for (ShortcutInfo info : shortcuts) {
+                if (!info.isEnabled()) continue;
+                App app = new App(info, lowercase, customNames);
+                if (newest) app.installed = info.getLastChangedTimestamp();
+                sorted.add(app);
+                apps.put(app.key, app);
+            }
+        } catch (SecurityException ignored) { // lost default-home status between check and call
+        }
     }
 
     // While searching with "bottom" on, matches stack up from the search field with the best one right above it,
@@ -935,7 +957,17 @@ public class MainActivity extends Activity {
     private void bindIcon(ImageView view, App app) {
         view.setVisibility(app == null ? View.INVISIBLE : View.VISIBLE);
         if (app == null) return;
-        Drawable icon = app.info.getIcon(0);
+        Drawable icon = app.isShortcut()
+                ? launcherApps.getShortcutIconDrawable(app.shortcut, 0)
+                : app.info.getIcon(0);
+        if (icon == null) {
+            try {
+                icon = getPackageManager().getApplicationIcon(app.packageName());
+            } catch (PackageManager.NameNotFoundException ignored) {
+                view.setVisibility(View.INVISIBLE);
+                return;
+            }
+        }
         Drawable mono = Build.VERSION.SDK_INT >= 33 && icon instanceof AdaptiveIconDrawable
                 ? ((AdaptiveIconDrawable) icon).getMonochrome() : null;
         if (mono != null) {
@@ -974,9 +1006,13 @@ public class MainActivity extends Activity {
         items.add(0, 2, 0, isLeft ? "Unten links entfernen" : "Unten links");
         items.add(0, 3, 0, isRight ? "Unten rechts entfernen" : "Unten rechts");
         items.add(0, 11, 0, "Umbenennen…");
-        items.add(0, 8, 0, "Zeitlimit…");
-        items.add(0, 4, 0, "App-Info");
-        if ((app.info.getApplicationInfo().flags & ApplicationInfo.FLAG_SYSTEM) == 0) items.add(0, 5, 0, "Deinstallieren");
+        if (app.isShortcut()) {
+            items.add(0, 12, 0, "Entfernen");
+        } else {
+            items.add(0, 8, 0, "Zeitlimit…");
+            items.add(0, 4, 0, "App-Info");
+            if ((app.info.getApplicationInfo().flags & ApplicationInfo.FLAG_SYSTEM) == 0) items.add(0, 5, 0, "Deinstallieren");
+        }
         popup.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case 1:
@@ -991,7 +1027,7 @@ public class MainActivity extends Activity {
                     saveHome();
                     break;
                 case 8:
-                    LimitActivity.open(this, app.info.getComponentName().getPackageName(), app.label);
+                    LimitActivity.open(this, app.packageName(), app.label);
                     break;
                 case 9:
                     startArranging();
@@ -1001,6 +1037,9 @@ public class MainActivity extends Activity {
                     return true;
                 case 11:
                     rename(app);
+                    return true;
+                case 12:
+                    unpinShortcut(app);
                     return true;
                 case 2:
                     prefs.edit().putString("left", isLeft ? "" : app.key).apply();
@@ -1013,7 +1052,7 @@ public class MainActivity extends Activity {
                     break;
                 case 5: // system dialog; unlike App-Info it also works for Birdy while Birdy is the active launcher
                     startActivity(new Intent(Intent.ACTION_DELETE,
-                            Uri.fromParts("package", app.info.getComponentName().getPackageName(), null)));
+                            Uri.fromParts("package", app.packageName(), null)));
                     break;
             }
             renderHome();
@@ -1128,7 +1167,7 @@ public class MainActivity extends Activity {
 
     // Empty or the app's own name brings that name back.
     private void rename(App app) {
-        String original = AppNames.clean(app.info.getLabel().toString());
+        String original = AppNames.clean(app.original);
         String current = customNames.containsKey(app.key) ? customNames.get(app.key) : original;
         askName("App umbenennen", current, original, "Speichern", name -> {
             if (name.isEmpty() || name.equals(original)) customNames.remove(app.key);
@@ -1136,6 +1175,39 @@ public class MainActivity extends Activity {
             prefs.edit().putString(AppNames.KEY, AppNames.serialize(customNames)).apply();
             load();
         });
+    }
+
+    // Unpins a website/app shortcut from Android and removes all local references to it.
+    private void unpinShortcut(App app) {
+        ShortcutInfo target = app.shortcut;
+        if (target == null) return;
+        if (launcherApps.hasShortcutHostPermission()) {
+            try {
+                LauncherApps.ShortcutQuery query = new LauncherApps.ShortcutQuery()
+                        .setPackage(target.getPackage())
+                        .setQueryFlags(LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED);
+                List<ShortcutInfo> current = launcherApps.getShortcuts(query, target.getUserHandle());
+                List<String> keep = new ArrayList<>();
+                if (current != null) {
+                    for (ShortcutInfo s : current) {
+                        if (!s.getId().equals(target.getId())) keep.add(s.getId());
+                    }
+                }
+                launcherApps.pinShortcuts(target.getPackage(), keep, target.getUserHandle());
+            } catch (SecurityException ignored) {
+            }
+        }
+        favorites.remove(app.key);
+        for (Groups.Group g : groups.all()) g.apps.remove(app.key);
+        customNames.remove(app.key);
+        SharedPreferences.Editor edit = prefs.edit()
+                .putString("favorites", String.join("\n", favorites))
+                .putString("groups", groups.serialize())
+                .putString(AppNames.KEY, AppNames.serialize(customNames));
+        if (app.key.equals(prefs.getString("left", ""))) edit.putString("left", "");
+        if (app.key.equals(prefs.getString("right", ""))) edit.putString("right", "");
+        edit.apply();
+        load();
     }
 
     // done gets the text without tabs and line breaks, trimmed, possibly empty.
@@ -1165,15 +1237,19 @@ public class MainActivity extends Activity {
 
     private void launch(App app) {
         // Also checked by BlockService in strict mode; this covers launches from Birdy without it.
-        String pkg = app.info.getComponentName().getPackageName();
+        String pkg = app.packageName();
         Limits.Block block = Usage.check(this, Usage.load(this).get(pkg));
         if (block != null) {
             if (block.ask) SessionActivity.show(this, pkg, block); else BlockActivity.show(this, pkg, block);
             return;
         }
         try {
-            launcherApps.startMainActivity(app.info.getComponentName(), app.info.getUser(), null, null);
-        } catch (RuntimeException e) { // app removed or disabled since the list was built
+            if (app.isShortcut()) {
+                launcherApps.startShortcut(app.shortcut, null, null);
+            } else {
+                launcherApps.startMainActivity(app.info.getComponentName(), app.info.getUser(), null, null);
+            }
+        } catch (RuntimeException e) { // app or shortcut removed or disabled since the list was built
             load();
             return;
         }
@@ -1188,8 +1264,20 @@ public class MainActivity extends Activity {
 
     static String lower(String name) { return name.toLowerCase(Locale.getDefault()); }
 
+    static String shortcutKey(String pkg, String id) {
+        return "shortcut:" + pkg + "/" + id.replace('\t', ' ').replace('\n', ' ');
+    }
+
+    static String shortcutLabel(ShortcutInfo info) {
+        CharSequence label = info.getShortLabel();
+        if (label == null || label.toString().trim().isEmpty()) label = info.getLongLabel();
+        String text = label == null ? "" : AppNames.clean(label.toString());
+        return text.isEmpty() ? info.getPackage() : text;
+    }
+
     private static final class App {
         final LauncherActivityInfo info;
+        final ShortcutInfo shortcut;
         final String key;
         final String label;
         private final String name, original; // as named by the user and by the app, with their capitals: both can be searched
@@ -1197,11 +1285,25 @@ public class MainActivity extends Activity {
 
         App(LauncherActivityInfo info, boolean lowercase, Map<String, String> customNames) {
             this.info = info;
+            this.shortcut = null;
             key = info.getComponentName().flattenToString();
             original = info.getLabel().toString();
             name = customNames.getOrDefault(key, original);
             label = lowercase ? lower(name) : name;
         }
+
+        App(ShortcutInfo shortcut, boolean lowercase, Map<String, String> customNames) {
+            this.info = null;
+            this.shortcut = shortcut;
+            key = shortcutKey(shortcut.getPackage(), shortcut.getId());
+            original = shortcutLabel(shortcut);
+            name = customNames.getOrDefault(key, original);
+            label = lowercase ? lower(name) : name;
+        }
+
+        boolean isShortcut() { return shortcut != null; }
+
+        String packageName() { return info != null ? info.getComponentName().getPackageName() : shortcut.getPackage(); }
 
         // A renamed app still turns up under its own name, after those that show what was typed.
         int rank(String query) {

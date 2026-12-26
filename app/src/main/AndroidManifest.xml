@@ -76,6 +76,17 @@
             </intent-filter>
         </activity>
 
+        <!-- Receives "Install app" / "Add to home screen" pin requests from Chrome and other apps. -->
+        <activity
+            android:name=".PinShortcutActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:theme="@style/Theme.Birdy.Pin">
+            <intent-filter>
+                <action android:name="android.content.pm.action.CONFIRM_PIN_SHORTCUT" />
+            </intent-filter>
+        </activity>
+
         <!-- Settings pages opened from the Birdy app. -->
         <activity
             android:name=".HomeSettingsActivity"

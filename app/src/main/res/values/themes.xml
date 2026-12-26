@@ -25,6 +25,14 @@
         <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
     </style>
 
+    <!-- Transparent host for the pin-shortcut confirmation dialog over Chrome or another app. -->
+    <style name="Theme.Birdy.Pin" parent="Theme.Birdy">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:backgroundDimEnabled">true</item>
+    </style>
+
     <style name="Birdy.Dialog" parent="@android:style/Theme.Material.Dialog.Alert">
         <item name="android:windowBackground">@drawable/dialog</item>
         <item name="android:fontFamily">@font/outfit</item>
